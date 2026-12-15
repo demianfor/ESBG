@@ -231,6 +231,7 @@ p{margin:0}
 .rcard.keep .kk,.rcard.keep .badge{color:#1C6FD1}.rcard.keep .badge{box-shadow:inset 0 0 0 1.5px #1C6FD1}
 .notes{display:grid;gap:4px;color:var(--muted);font-size:1.05rem}
 .hand{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}
+.hcard.secret{background:#2A3540;color:#fff}
 .hcard{font-size:.75rem;font-weight:700;padding:3px 9px;border-radius:8px;background:#E3F0FF;color:#174F99;box-shadow:inset 0 0 0 1.5px #8DB8EC}
 button.hcard.can{background:#1C6FD1;color:#fff;box-shadow:none}
 .toast{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);z-index:5;padding:12px 26px;border-radius:999px;background:#14212B;color:#fff;font-weight:700;font-size:1.3rem;box-shadow:0 10px 24px rgba(20,33,43,.3);white-space:nowrap}
@@ -283,6 +284,8 @@ button.hcard.can{background:#1C6FD1;color:#fff;box-shadow:none}
 .thead .jb{font-size:.85rem;font-weight:700;padding:3px 10px;border-radius:999px;background:rgba(255,255,255,.22)}
 .thead .sp{flex:1}
 .thead .sc{font-family:var(--display);font-size:2.2rem;line-height:1}
+.tmap{position:relative;width:100%;aspect-ratio:16/9;border-radius:14px;overflow:hidden;background:#DCEFD9;box-shadow:inset 0 0 0 1px var(--line);flex:none}
+.tmap svg{position:absolute;inset:0;width:100%;height:100%;display:block}
 .tbody{flex:1;display:flex;flex-direction:column;gap:18px;padding-block:22px;max-width:760px;width:100%;margin:0 auto;box-sizing:border-box}
 .tfoot{padding-block:12px;display:flex;gap:12px;align-items:center;flex-wrap:wrap;color:var(--muted);font-size:.9rem;border-top:1px solid var(--line)}
 .tfoot .sp{flex:1}
@@ -923,7 +926,7 @@ function def(i){return (i+1)+'팀'}
 /* ===== 게임판: 칸(노드)과 길(1600×900 좌표) =====
    출발 → 직업 갈림길(3칸씩) → STOP 첫 연구소 → 화산 갈림길 → 바다 갈림길 → STOP 학위 심사 → 하늘 갈림길 → 은퇴 */
 var PLAY_HEX='#C2255C',DEEP_HEX='#0B4F6C',CARD_HEX='#D9480F';
-var PAY=100,MAJOR=1.5,SAL_BASE=50,SAL_STEP=50,PROMO=50;
+var ROLL_MAX=6,PAY=100,MAJOR=1.5,SAL_BASE=50,SAL_STEP=50,PROMO=50;
 function W(v){v=Math.round(v||0);return (v<0?'−':'')+Math.abs(v).toLocaleString('ko-KR')+TH.money}
 function salOf(t){return t&&t.salary!=null?t.salary:PAY}
 /* 역전카드 30장: 바로 쓰는 카드 17장(now) + 보관 카드 13장 */
@@ -981,7 +984,7 @@ function seg(from,to,raw,pattern,o,style){
   var pts=smooth(raw,95);SEGS.push({pts:pts,style:style||null});
   var L=[0],tot=0,i;for(i=1;i<pts.length;i++){tot+=Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]);L.push(tot)}
   var a=nodeR(from)+3,b=nodeR(to)+3,use=tot-a-b;
-  var n=Math.max(1,Math.round(use/STEP)),gap=use/n,W2=TILE_W/2;
+  var n=(o&&o.cnt)?o.cnt:Math.max(1,Math.round(use/STEP)),gap=use/n,W2=TILE_W/2;
   function at(d){d=Math.max(0,Math.min(tot,d));var j=1;while(j<L.length-1&&L[j]<d)j++;var seglen=(L[j]-L[j-1])||1,r=(d-L[j-1])/seglen;
     var tx=(pts[j][0]-pts[j-1][0])/seglen,ty=(pts[j][1]-pts[j-1][1])/seglen;
     return {x:pts[j-1][0]+(pts[j][0]-pts[j-1][0])*r,y:pts[j-1][1]+(pts[j][1]-pts[j-1][1])*r,tx:tx,ty:ty}}
@@ -1007,31 +1010,32 @@ node('FC','Q',1000,90,{fork:'C'});
 node('MC','PAY',1490,330);
 node('GOAL','GOAL',740,440);
 var ROAD='#34414B';
-LANE_FIRST.geo=seg('S','STOP1',[[1490,700],[1430,592],[1180,592],[1110,700]],['QJ','C','QJ','P','QJ'],{job:'geo',key:'g'},{c:'#8E3F1F'});
-LANE_FIRST.sea=seg('S','STOP1',[[1490,700],[1110,700]],['QJ','C','QJ','P','QJ'],{job:'sea',key:'s'},{c:'#0C5A6E'});
-LANE_FIRST.air=seg('S','STOP1',[[1490,700],[1430,812],[1180,812],[1110,700]],['QJ','C','QJ','P','QJ'],{job:'air',key:'a'},{c:'#3F3B96'});
+LANE_FIRST.geo=seg('S','STOP1',[[1490,700],[1430,592],[1180,592],[1110,700]],['QJ','C','QJ','P'],{job:'geo',key:'g',cnt:4},{c:'#8E3F1F'});
+LANE_FIRST.sea=seg('S','STOP1',[[1490,700],[1110,700]],['QJ','C','QJ','P'],{job:'sea',key:'s',cnt:4},{c:'#0C5A6E'});
+LANE_FIRST.air=seg('S','STOP1',[[1490,700],[1430,812],[1180,812],[1110,700]],['QJ','C','QJ','P'],{job:'air',key:'a',cnt:4},{c:'#3F3B96'});
 seg('STOP1','FA',[[1110,700],[1062,810],[960,810]],['Q']);
-seg('FA','MA',[[960,810],[300,810]],['E','C','E','Q','C','E','C'],{key:'v'},{c:'#8E3F1F'});
+seg('FA','MA',[[960,810],[300,810]],['E','R','C','R','E'],{key:'v',cnt:5},{c:'#8E3F1F'});
 seg('FA','MA',[[960,810],[958,680],[302,680],[300,810]],['Q','P','PAY','Q','E','Q','P','C','Q'],{key:'p'});
 seg('MA','FB',[[300,810],[110,810],[110,560]],['Q','E','P','Q']);
-seg('FB','MB',[[110,560],[250,560],[420,250],[420,90]],['DQ','DQ','C','DQ','DQ','P'],{key:'d'},{c:DEEP_HEX});
+seg('FB','MB',[[110,560],[250,560],[420,250],[420,90]],['DQ','R','DQ','DQ'],{key:'d',cnt:4},{c:DEEP_HEX});
 seg('FB','MB',[[110,560],[110,90],[420,90]],['Q','P','C','Q','E','PAY','Q','P']);
 seg('MB','STOP2',[[420,90],[720,90]],['Q','C','Q']);
 seg('STOP2','FC',[[720,90],[1000,90]],['P','E']);
-seg('FC','MC',[[1000,90],[1028,205],[1490,330]],['C','Q','P','C','Q','E'],{key:'f'},{c:'#3F3B96'});
+seg('FC','MC',[[1000,90],[1028,205],[1490,330]],['C','R','Q','E'],{key:'f',cnt:4},{c:'#3F3B96'});
 seg('FC','MC',[[1000,90],[1490,90],[1490,330]],['Q','PAY','E','Q','P','C','Q','E','Q']);
 seg('MC','GOAL',[[1490,330],[1490,452],[740,445]],['Q','C','P','Q','E','Q','C','Q']);
 /* 가장 짧은 길과 가장 긴 길의 칸 수 (라운드 기본값 계산용) */
 function routeLen(pick){var n='S',job='geo',c=0,guard=0;while(n!=='GOAL'&&guard++<500){var nd=NODES[n];var nx=n==='S'?LANE_FIRST[job]:(nd.fork?nd.next[pick]:nd.next[0]);n=nx;c++}return c}
 var SHORTEST=routeLen(0),LONGEST=routeLen(1);
 var FORKS={
- A:{title:TH.forks.A.title,opts:[{label:TH.forks.A.short,desc:'지름길 · 인생 이벤트와 역전카드가 몰린 위험한 길'},{label:TH.forks.A.long,desc:'돌아가는 길 · 문제와 '+TH.payDay+'이 있는 안전한 길'}]},
- B:{title:TH.forks.B.title,opts:[{label:TH.forks.B.short,desc:'지름길 · 어려운 문제만 나와요. 맞히면 상금 2배!'},{label:TH.forks.B.long,desc:'돌아가는 길 · 쉬어가기와 역전카드가 있는 길'}]},
- C:{title:TH.forks.C.title,opts:[{label:TH.forks.C.short,desc:'지름길 · 빠르지만 역전카드가 많은 길'},{label:TH.forks.C.long,desc:'돌아가는 길 · '+TH.payDay+'을 한 번 더 지나는 길'}]}
+ A:{title:TH.forks.A.title,opts:[{label:TH.forks.A.short,desc:'지름길 · 4칸 빠르지만 한 번 쉬기 칸이 2개! 인생 이벤트·역전카드도 있는 위험한 길'},{label:TH.forks.A.long,desc:'돌아가는 길 · 문제와 '+TH.payDay+'이 있는 안전한 길'}]},
+ B:{title:TH.forks.B.title,opts:[{label:TH.forks.B.short,desc:'지름길 · 4칸 빠르고 어려운 문제만! 맞히면 상금 2배, 한 번 쉬기 칸 1개'},{label:TH.forks.B.long,desc:'돌아가는 길 · 쉬어가기와 역전카드가 있는 길'}]},
+ C:{title:TH.forks.C.title,opts:[{label:TH.forks.C.short,desc:'지름길 · 3칸 빠르지만 한 번 쉬기 칸이 있는 길'},{label:TH.forks.C.long,desc:'돌아가는 길 · '+TH.payDay+'을 한 번 더 지나는 길'}]}
 };
 var TILE={
  Q:{fill:'#FFFFFF',stroke:'#36434D',kind:'문제',main:'전 단원'},
- P:{fill:'#FBE3EC',stroke:PLAY_HEX,kind:'놀이',main:'쉬어가기'},
+ P:{fill:'#FBE3EC',stroke:PLAY_HEX,kind:'쉬어가기',main:'놀이 문제'},
+ R:{fill:'#E4E7EC',stroke:'#4B5563',kind:'휴식',main:'한 번 쉬기'},
  E:{fill:'#FBEFD2',stroke:'#B97E06',kind:'인생',main:'이벤트',dash:1},
  C:{fill:'#FFE6D5',stroke:CARD_HEX,kind:'찬스',main:'역전카드'},
  PAY:{fill:'#DCF2E6',stroke:'#1F8455',kind:'월급날',main:TH.pay},
@@ -1041,14 +1045,14 @@ var TILE={
 var PIPS={1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]};
 var WHEEL_C=['#D9382E','#E8810F','#E0B400','#2B9348','#11708A','#1C6FD1','#5550C2','#8E35AE','#C2255C','#36434D'];
 /* mode: 'spin'(도는 중) | 'settle'(멈추는 연출) | 'static' */
-function wheelHTML(v,mode,small){
-  var s='<svg viewBox="-110 -118 220 228"><g class="w">';
-  for(var i=0;i<10;i++){var a0=(i*36-18-90)*Math.PI/180,a1=(i*36+18-90)*Math.PI/180,am=(i*36-90)*Math.PI/180;
+function wheelHTML(v,mode,small,cnt){
+  var N=cnt||10,A=360/N,s='<svg viewBox="-110 -118 220 228"><g class="w">';
+  for(var i=0;i<N;i++){var a0=(i*A-A/2-90)*Math.PI/180,a1=(i*A+A/2-90)*Math.PI/180,am=(i*A-90)*Math.PI/180;
     s+='<path d="M0 0 L'+(100*Math.cos(a0)).toFixed(1)+' '+(100*Math.sin(a0)).toFixed(1)+' A100 100 0 0 1 '+(100*Math.cos(a1)).toFixed(1)+' '+(100*Math.sin(a1)).toFixed(1)+' Z" fill="'+WHEEL_C[i]+'" stroke="#fff" stroke-width="2"/>';
-    s+='<text x="'+(72*Math.cos(am)).toFixed(1)+'" y="'+(72*Math.sin(am)+8).toFixed(1)+'" text-anchor="middle" fill="#fff" style="font-family:var(--display);font-size:24px" transform="rotate('+(i*36)+' '+(72*Math.cos(am)).toFixed(1)+' '+(72*Math.sin(am)).toFixed(1)+')">'+(i+1)+'</text>'}
+    s+='<text x="'+(72*Math.cos(am)).toFixed(1)+'" y="'+(72*Math.sin(am)+8).toFixed(1)+'" text-anchor="middle" fill="#fff" style="font-family:var(--display);font-size:24px" transform="rotate('+(i*A)+' '+(72*Math.cos(am)).toFixed(1)+' '+(72*Math.sin(am)).toFixed(1)+')">'+(i+1)+'</text>'}
   s+='<circle r="100" fill="none" stroke="#14212B" stroke-width="5"/><circle r="16" fill="#fff" stroke="#14212B" stroke-width="4"/></g>';
   s+='<path d="M-14 -116 L14 -116 L0 -88 Z" fill="#14212B" stroke="#fff" stroke-width="2"/></svg>';
-  var end=v?-(v-1)*36:0;
+  var end=v?-(v-1)*A:0;
   return '<div class="wheel'+(small?' small':'')+' '+(mode||'static')+'" style="--end:'+end+'deg" role="img" aria-label="'+(mode==='spin'?'룰렛 도는 중':'룰렛 '+v)+'">'+s+'</div>';
 }
 function teamWheelHTML(teams,idx,mode,small){
@@ -1128,7 +1132,7 @@ var S=null;
 
 function newGame(){
   var old=S;
-  S={v:6,code:String(1000+Math.floor(Math.random()*9000)),phase:'lobby',teamCount:old?Math.min(4,old.teamCount):4,maxRounds:old?old.maxRounds:9,qTime:old?old.qTime:20,
+  S={v:6,code:String(1000+Math.floor(Math.random()*9000)),phase:'lobby',teamCount:old?Math.min(4,old.teamCount):4,rv:2,maxRounds:old&&old.rv===2?old.maxRounds:17,qTime:old?old.qTime:20,
      names:old?old.names.slice():[0,1,2,3,4,5].map(def),teams:[],cur:0,round:1,turnId:0,used:{},dice:null,q:null,ev:null,finishCount:0};
 }
 function startBoard(){
@@ -1192,6 +1196,8 @@ function pub(){
   o.twice=!!s.twice;o.toast=s.toast;
   o.th={title:TH.title,titleA:TH.titleA,titleB:TH.titleB,jobs:JK.map(function(k){var J=JOBS[k];return {name:J.name,unit:J.unit,desc:J.desc,hex:J.hex,soft:J.soft}}),jobWord:TH.jobWord,jobQuestion:TH.jobQuestion,rankTitle:TH.rankTitle,scoreTitle:TH.scoreTitle,money:TH.money,nlChip:TH.nlChip,nlAsk:TH.nlAsk,nlRule:TH.nlRule,nlPrize:TH.nlPrize,exam:TH.exam,promo:TH.promo,pay:TH.pay,payDay:TH.payDay,goal:TH.goal,stop2:TH.stop2,deep:TH.deep};
   if(s.defend)o.defend={id:s.defend.id,victim:s.defend.h.victim,label:s.defend.h.label,opts:s.defend.opts,endsAt:s.defend.ends+OFS};
+  if(s.moving)o.moving={team:s.moving.team,left:s.moving.left};
+  o.flash=s.flash||null;
   if(s.dump)o.dump={victim:s.dump.victim,target:s.dump.target,spinning:s.dump.spinning};
   if(s.discard)o.discard={id:s.discard.id,team:s.discard.team,hand:s.teams[s.discard.team].hand,nw:s.discard.nw,endsAt:s.discard.ends+OFS};
   if(s.lotto){var Lo=s.lotto;o.lotto={kind:Lo.kind||'nobel',settle:!!Lo.settle,n:Lo.n,cards:(Lo.cards||[]).map(function(c){return Lo.drawn?c:{t:c.t,j:c.j}}),id:Lo.id,by:Lo.by,amt:Lo.amt,picks:Lo.picks,endsAt:Lo.ends+OFS,spinning:!!Lo.spinning,v:Lo.v,winner:Lo.winner,drawn:!!Lo.drawn}}
@@ -1286,8 +1292,8 @@ function examSkip(){S.teams.forEach(function(t){if(t.salary==null)t.salary=PAY})
 function beginTurns(){clearTimeout(jobTimer);clearInterval(B.timer);fillChars();S.teams.forEach(function(t){if(t.salary==null)t.salary=PAY});S.phase='turn';S.cur=0;S.turnId++;S.q=null;S.ev=null;S.dice=null;commit()}
 function roll(){
   if(B.busy||S.phase!=='turn')return;B.busy=true;
-  var v=1+Math.floor(Math.random()*10),rolls=null;
-  if(S.twice){var v2=1+Math.floor(Math.random()*10);rolls=[v,v2];v=Math.max(v,v2);S.twice=false}
+  var v=1+Math.floor(Math.random()*ROLL_MAX),rolls=null;
+  if(S.twice){var v2=1+Math.floor(Math.random()*ROLL_MAX);rolls=[v,v2];v=Math.max(v,v2);S.twice=false}
   S.dice={v:v,rolling:true,rolls:rolls};S.phase='rolling';commit();
   setTimeout(function(){S.dice.rolling=false;commit();setTimeout(function(){moveTeam(S.cur,v,'resolve')},1700)},1300);
 }
@@ -1295,7 +1301,7 @@ function roll(){
 function moveTeam(ti,steps,after,cb){
   if(cb)B.moveCb=cb;
   var t=S.teams[ti],dir=steps>0?1:-1,left=Math.abs(steps);
-  B.busy=true;S.phase='moving';S.moving={team:ti,after:after};S.fork=null;
+  B.busy=true;S.phase='moving';S.moving={team:ti,after:after,left:left,back:dir<0};S.fork=null;
   function stop(){setTimeout(function(){endMove(ti,after)},420)}
   (function tick(){
     if(left<=0||t.pos==='GOAL')return stop();
@@ -1310,11 +1316,12 @@ function moveTeam(ti,steps,after,cb){
       t.trail=t.trail||[];t.trail.push(t.pos);t.pos=nx;left--;
       var n=NODES[nx];
       if(n.type==='PAY'){var sv=addPts(ti,salOf(t));S.flash=t.name+' '+TH.pay+' +'+W(sv)}
-      if(n.type==='STOP'||nx==='GOAL')left=0;
+      if((n.type==='STOP'||nx==='GOAL')&&left>0){S.flash=(nx==='GOAL'?TH.goal:'STOP')+' 칸이라 남은 '+left+'칸은 버리고 멈춰요';left=0}
+      if(S.moving)S.moving.left=left;
     } else {
       var back=(t.trail||[]).slice(-1)[0];
       if(!back||back==='S')return stop();
-      t.trail.pop();t.pos=back;left--;
+      t.trail.pop();t.pos=back;left--;if(S.moving)S.moving.left=left;
     }
     commit();setTimeout(tick,270);
   })();
@@ -1339,6 +1346,7 @@ function resolveTile(){
     S.ev={kind:'stop',title:'STOP · '+n.name,text:TH.stop1Text.replace('{team}',t.name),note:'STOP 칸에서는 룰렛 숫자가 남아도 반드시 멈춰요.',lines:[[ti,addPts(ti,200)]],team:ti};
     S.phase='event';return commit();
   }
+  if(n.type==='R'){t.rest=(t.rest||0)+1;S.ev={kind:'rest',title:'한 번 쉬기',text:t.name+' 한 번 쉬어요!',notes:['다음 차례 한 번을 건너뛰어요. 지름길의 대가!'],lines:[],team:ti};S.phase='event';return commit()}
   if(n.type==='E')return startEvent('event');
   if(n.type==='C')return startEvent('card');
   if(n.type==='PAY'){S.ev={kind:'pay',title:TH.payDay,text:TH.payDay+'! 이 칸은 지나가기만 해도 '+TH.pay+'를 받아요.',note:'우리 팀 '+TH.pay+'는 '+W(salOf(t))+'이에요. 입사 시험 결과와 승진·이벤트로 정해져요.',lines:[[ti,salOf(t)]],team:ti};S.phase='event';return commit()}
@@ -1442,7 +1450,7 @@ function runEffect(e,ti,done){
   if(e.all!=null){S.teams.forEach(function(_,i){lines.push([i,addPts(i,e.all)])});return done()}
   if(e.coop!=null){var low=-1;S.teams.forEach(function(t,i){if(i!==ti&&(low<0||t.score<S.teams[low].score))low=i});lines.push([ti,addPts(ti,e.coop)]);if(low>=0)lines.push([low,addPts(low,e.coop)]);return done()}
   if(e.move!=null){
-    if(e.move>0){S.phase='moving';commit();return moveTeam(ti,e.move,'cb',done)}
+    if(e.move>0){S.phase='moving';commit();return moveTeam(ti,e.move,'cb',function(){if(ti===S.cur&&S.ev){S.ev.thenResolve=true;note('도착한 칸의 내용도 실행해요!')}done()})}
     return harm({type:'move',victim:ti,amt:e.move,label:(-e.move)+'칸 뒤로'},done);
   }
   if(e.steal!=null){var L=leaderOther(ti);
@@ -1598,7 +1606,7 @@ function discardChoose(t,v,ref){
   if(S.phase!=='discard'||!S.discard||ref!==S.discard.id||t!==S.discard.team)return;
   clearTimeout(B.disTimer);var d=S.discard,tm=S.teams[t];S.discard=null;
   if(v==='new')note('새 카드는 버렸어요.');
-  else{var i=+v;if(!(i>=0&&i<tm.hand.length))i=0;var old=tm.hand.splice(i,1)[0];tm.hand.push(d.nw);note(CARD_DEF[old].n+' 카드를 버리고 '+CARD_DEF[d.nw].n+' 카드를 챙겼어요.')}
+  else{var i=+v;if(!(i>=0&&i<tm.hand.length))i=0;var old=tm.hand.splice(i,1)[0];tm.hand.push(d.nw);note(B.online[t]?'가지고 있던 카드 한 장을 버리고 새 카드를 챙겼어요.':CARD_DEF[old].n+' 카드를 버리고 '+CARD_DEF[d.nw].n+' 카드를 챙겼어요.')}
   evDone();
 }
 /* 보관 카드 쓰기 */
@@ -1625,12 +1633,16 @@ function nextTurn(){
   if(B.busy)return;
   S.flash=null;
   S.defend=S.dump=S.discard=null;
+  if(S.ev&&S.ev.thenResolve&&S.phase==='event'){S.ev=null;S.q=null;S.dice=null;S.turnId++;return resolveTile()}
   if(S.ev&&S.ev.again&&!S.teams[S.cur].done){S.turnId++;S.ev=null;S.q=null;S.dice=null;S.phase='turn';return commit()}
   var n=S.teams.length;
   if(S.teams.every(function(t){return t.done}))return endGame();
-  var i=S.cur,wrapped=false;
-  do{i=(i+1)%n;if(i===0)wrapped=true}while(S.teams[i].done);
-  if(wrapped){S.round++;if(S.round>S.maxRounds)return endGame()}
+  var i=S.cur,wrapped=false,skipped=[],guard=0;
+  while(guard++<n*4){i=(i+1)%n;if(i===0){wrapped=true;S.round++;if(S.round>S.maxRounds)return endGame()}
+    var tt=S.teams[i];if(tt.done)continue;
+    if(tt.rest>0){tt.rest--;skipped.push(tt.name);continue}
+    break}
+  if(skipped.length)toast(skipped.join(', ')+' 한 번 쉬기!');
   S.cur=i;S.turnId++;S.q=null;S.ev=null;S.dice=null;S.phase='turn';commit();
 }
 function endGame(){clearInterval(B.timer);S.round=Math.min(S.round,S.maxRounds);S.phase='end';S.q=null;S.dice=null;S.ev=null;commit()}
@@ -1646,7 +1658,7 @@ function primary(){
     case 'lotto':return S.lotto&&S.lotto.drawn?{label:'다음 차례',fn:lottoEnd}:S.lotto&&S.lotto.v==null&&Date.now()>S.lotto.ends-(LOTTO_SEC-3)*1000?{label:S.lotto.kind==='num'?'추첨하기':'결과 발표',fn:lottoDraw,key:false}:null;
     case 'turn':return {label:'룰렛 돌리기',fn:roll};
     case 'question':return {label:'지금 정답 공개',fn:reveal,key:false};
-    case 'reveal':case 'event':return B.busy?null:{label:S.ev&&S.ev.again?'한 번 더 돌리기':'다음 차례',fn:nextTurn};
+    case 'reveal':case 'event':return B.busy?null:{label:S.ev&&S.ev.thenResolve&&S.phase==='event'?'도착한 칸으로':S.ev&&S.ev.again?'한 번 더 돌리기':'다음 차례',fn:nextTurn};
   }
   return null;
 }
@@ -1687,7 +1699,7 @@ function bindBar(){
     else if(id==='b-discard'){var dd=getDB();if(dd&&B.saved)dd.ref('games/'+B.saved.code).remove().catch(function(){});B.saved=null;store.set('sg-board',S);updateLobby(true)}
     else if(b.dataset.tc){S.teamCount=Math.min(4,+b.dataset.tc);readNames();B.mounted=null;commit()}
     else if(b.dataset.qt){S.qTime=+b.dataset.qt;commit()}
-    else if(b.dataset.rd){S.maxRounds=Math.max(3,Math.min(15,S.maxRounds+(+b.dataset.rd)));commit()}
+    else if(b.dataset.rd){S.maxRounds=Math.max(3,Math.min(25,S.maxRounds+(+b.dataset.rd)));commit()}
     else if(id==='b-home'){location.hash=''}
     else if(id==='b-setreset'){store.del('sg-set');store.del('sg-board');location.reload()}
   };
@@ -1716,7 +1728,7 @@ function phaseMsg(){
     case 'job':return '팀마다 '+esc(TH.jobWord)+'과 캐릭터를 골라 주세요<small>'+JK.map(function(k){return esc(JOBS[k].name)}).join(' · ')+' 중 하나. 다음은 '+esc(TH.exam)+'! 맞힌 만큼 '+esc(TH.pay)+'가 정해져요.</small>';
     case 'turn':return nm+' 차례'+(S.twice?' · 룰렛 두 번!':'')+'<small>팀 기기에서 룰렛을 돌리거나, 칠판의 버튼(또는 → 키)을 누르세요.</small>';
     case 'rolling':return nm+' 룰렛 돌리는 중…';
-    case 'moving':return nm+(S.dice&&!S.ev?' '+S.dice.v+'칸 이동 중…':' 이동 중…')+(S.flash?'<small>'+esc(S.flash)+'</small>':'');
+    case 'moving':return nm+(S.dice&&!S.ev?' '+S.dice.v+'칸 이동 중…':' 이동 중…')+(S.moving?' 남은 칸 '+S.moving.left:'')+'<small>'+(S.flash?esc(S.flash):'갈림길·합류 광장(동그란 칸)도 한 칸으로 세요.')+'</small>';
     case 'fork':return nm+' 갈림길!<small>팀 기기나 칠판에서 갈 길을 골라 주세요.</small>';
     case 'question':if(S.q.solo)return '깜짝 퀴즈!<small>'+nm+'만 풀어요. 맞히면 +'+W(200)+'</small>';return '모든 팀이 함께 풀어요<small>'+nm+'의 칸: 맞히면 '+W(landPts(S.q))+' · 다른 팀은 맞히면 '+W(OTHER_PTS)+' · 전공 단원이면 1.5배'+(S.q.stop?' · 통과하면 '+esc(TH.promo)+'!':'')+'</small>';
     case 'reveal':return '정답 공개<small>해설을 함께 읽고 다음 차례로 넘어가세요.</small>';
@@ -1735,7 +1747,7 @@ function scoresHTML(){
     if(t.done)mark='<span class="mark fin">완주 '+t.rank+'등</span>';
     if(S.phase==='question'&&q&&!(q.solo&&i!==q.landing))mark+=q.answers[i]!=null?'<span class="mark ok">제출</span>':'<span class="mark wait">푸는 중</span>';
     if(S.phase==='reveal'&&q&&q.results&&q.results[i].ok!==null)mark+=q.results[i].ok?'<span class="mark ok">정답 +'+W(q.results[i].pts)+'</span>':(q.results[i].pts?'<span class="mark ok">보험 +'+W(q.results[i].pts)+'</span>':'<span class="mark wait">오답</span>');
-    var hand=(t.hand||[]).map(function(id){var can=canUse(S,i,id);return can?'<button class="hcard can" data-use="'+i+':'+id+'" title="칠판에서 대신 쓰기">'+CARD_DEF[id].n+'</button>':'<span class="hcard">'+CARD_DEF[id].n+'</span>'}).join('');
+    var hand=B.online[i]?((t.hand||[]).length?'<span class="hcard secret">🂠 보관 카드 '+t.hand.length+'장</span>':''):(t.hand||[]).map(function(id){var can=canUse(S,i,id);return can?'<button class="hcard can" data-use="'+i+':'+id+'" title="칠판에서 대신 쓰기">'+CARD_DEF[id].n+'</button>':'<span class="hcard">'+CARD_DEF[id].n+'</span>'}).join('');
     return '<div class="srow'+(i===S.cur&&S.phase!=='end'&&S.phase!=='job'?' cur':'')+'"><span class="stripe" style="background:'+t.color+'"></span>'+
       '<div><div class="nm">'+avatarHTML(S.teams,i,30)+esc(t.name)+'<span class="dot'+(B.online[i]?' on':'')+'" title="'+(B.online[i]?'기기 연결됨':'기기 없음')+'"></span></div><div class="sub">'+(t.job?JOBS[t.job].name:esc(TH.jobWord)+' 미정')+(t.salary!=null?'<span class="sal">'+esc(TH.pay)+' '+W(t.salary)+'</span>':'')+mark+'</div>'+(hand?'<div class="hand">'+hand+'</div>':'')+'</div>'+
       '<div class="sc num">'+t.score.toLocaleString('ko-KR')+'<small>'+esc(TH.money)+'</small></div></div>';
@@ -1821,22 +1833,26 @@ function mapSVG(){
   Object.keys(NODES).forEach(function(id){o+=tileSVG(NODES[id])});
   Object.keys(NODES).forEach(function(id){var n=NODES[id];if(!n.fork)return;var bx=n.x-(n.id==='FB'?46:0),by=n.id==='FB'?n.y:n.id==='FA'?n.y+PLAZA+14:n.y-PLAZA-14;
     o+='<g transform="translate('+bx+','+by+')"><rect x="-30" y="-11" width="60" height="22" rx="11" fill="#14212B" stroke="#fff" stroke-width="2"/><text y="5" text-anchor="middle" style="font-family:var(--body);font-weight:700;font-size:12px" fill="#fff">갈림길</text></g>'});
-  /* 말 */
+  return o+tokensSVG()+'</svg>';
+}
+function tokensSVG(){
+  var o='';
   var groups={};
   (S.teams||[]).forEach(function(t,i){(groups[t.pos]=groups[t.pos]||[]).push(i)});
   o+='<defs><clipPath id="tokclip"><circle r="22"/></clipPath></defs>';
   var OFF=[[-19,-14],[19,-14],[-19,16],[19,16],[0,-32],[0,34]];
   Object.keys(groups).forEach(function(id){var n=NODES[id];if(!n)return;var big=(id==='S'||id==='GOAL');groups[id].forEach(function(i,k){
     var d=big?[((k%3)-1)*52,(id==='GOAL'?-104:-90)-Math.floor(k/3)*52]:(groups[id].length===1?[0,-4]:OFF[k%6]);
-    o+=tokenSVG(S.teams,i,n.x+d[0],n.y+d[1],i===S.cur&&['turn','rolling','moving','fork'].indexOf(S.phase)>=0)})});
-  return o+'</svg>';
+    o+=tokenSVG(S.teams,i,n.x+d[0],n.y+d[1],i===S.cur&&['turn','rolling','moving','fork'].indexOf(S.phase)>=0);
+    if(S.phase==='moving'&&S.moving&&S.moving.team===i&&S.moving.left>0)o+='<g transform="translate('+(n.x+d[0])+','+(n.y+d[1]-44)+')"><rect x="-34" y="-15" width="68" height="30" rx="15" fill="#14212B" stroke="#fff" stroke-width="2"/><text y="6" text-anchor="middle" fill="#fff" style="font-family:var(--body);font-weight:700;font-size:15px">남은 '+S.moving.left+'</text></g>'})});
+  return o;
 }
 function overlayHTML(){
   var t=S.teams[S.cur];
   if(S.phase==='job')return jobOverlay();
   if(S.phase==='exam'||S.phase==='examres')return examOverlay();
   if(S.phase==='lotto'&&S.lotto)return lottoOverlay(S,false);
-  if(S.phase==='rolling'&&S.dice)return '<div class="ov center" style="background:rgba(255,255,255,.88)">'+wheelHTML(S.dice.v,S.dice.rolling?'spin':'settle')+'<h2 class="disp" style="font-size:2.6rem">'+esc(t.name)+(S.dice.rolling?' 룰렛 돌리는 중…':' '+(S.dice.rolls?'<small style="font-size:.6em;color:var(--muted)">('+S.dice.rolls.join(', ')+' 중 큰 수)</small> ':'')+'<span style="color:var(--bad)">'+S.dice.v+'</span>칸 이동!')+'</h2></div>';
+  if(S.phase==='rolling'&&S.dice)return '<div class="ov center" style="background:rgba(255,255,255,.88)">'+wheelHTML(S.dice.v,S.dice.rolling?'spin':'settle',false,ROLL_MAX)+'<h2 class="disp" style="font-size:2.6rem">'+esc(t.name)+(S.dice.rolling?' 룰렛 돌리는 중…':' '+(S.dice.rolls?'<small style="font-size:.6em;color:var(--muted)">('+S.dice.rolls.join(', ')+' 중 큰 수)</small> ':'')+'<span style="color:var(--bad)">'+S.dice.v+'</span>칸 이동!')+'</h2></div>';
   if(S.phase==='defend'&&S.defend)return defendOverlay();
   if(S.phase==='dump'&&S.dump)return '<div class="ov center" style="background:rgba(255,255,255,.9)">'+teamWheelHTML(S.teams,S.dump.target,S.dump.spinning?'spin':'settle')+'<h2 class="disp" style="font-size:2.4rem">'+(S.dump.spinning?'불운 떠넘기기 룰렛!':'<span style="color:'+S.teams[S.dump.target].color+'">'+esc(S.teams[S.dump.target].name)+'</span> 당첨!')+'</h2></div>';
   if(S.phase==='discard'&&S.discard)return discardOverlay();
@@ -1846,17 +1862,19 @@ function overlayHTML(){
   if(S.phase==='end')return '<div class="ov center"><span class="chip" style="background:var(--gold-soft);color:var(--gold)">최종 결과</span><h2 class="disp" style="font-size:3rem">'+esc(TH.rankTitle)+'</h2>'+rankingHTML(S.teams)+'</div>';
   return '';
 }
+function cardBack(small){return '<div class="rcard keep"'+(small?' style="width:min(300px,80vw);padding:14px 18px"':'')+'><span class="kk">역전카드</span><h2'+(small?' style="font-size:1.6rem"':'')+'>🂠 보관 카드</h2><p>어떤 카드인지는 뽑은 팀만 알아요!</p><span class="badge">보관 카드 · 원할 때 사용</span></div>'}
+function secretCard(id,team,viewer){var c=CARD_DEF[id];return c&&!c.now&&viewer!==team}
 function cardFace(id,small){var c=CARD_DEF[id];return '<div class="rcard'+(c.now?'':' keep')+'"'+(small?' style="width:min(300px,80vw);padding:14px 18px"':'')+'><span class="kk">역전카드</span><h2'+(small?' style="font-size:1.6rem"':'')+'>'+c.n+'</h2><p>'+c.d+'</p><span class="badge">'+(c.now?'바로 효과':'보관 카드 · 원할 때 사용')+'</span></div>'}
 function defendOverlay(){
   var d=S.defend,v=S.teams[d.h.victim],left=Math.max(0,Math.ceil((d.ends-Date.now())/1000));
-  return '<div class="ov center">'+(S.ev&&S.ev.kind==='card'?cardFace(S.ev.cardId,true):S.ev?'<p style="font-size:1.2rem;font-weight:700">'+esc(S.ev.text)+'</p>':'')+'<span class="chip" style="background:var(--bad-soft);color:var(--bad)">손해 발생</span><h2 class="disp" style="font-size:2.4rem"><span style="color:'+v.color+'">'+esc(v.name)+'</span> — '+esc(d.h.label)+'!</h2>'+
-    '<p style="font-size:1.15rem">보관 카드를 쓸 수 있어요. 팀 기기에서 고르거나 칠판에서 대신 눌러 주세요. <b class="num">'+left+'초</b></p>'+
-    '<div class="defend-btns">'+d.opts.map(function(o){return '<button class="btn big" data-bdef="'+o+'" style="background:'+(o==='shield'?'#1C6FD1':'var(--card-c)')+'">'+(o==='shield'?'방어막 사용':'불운 떠넘기기')+'</button>'}).join('')+'<button class="btn big ghost" data-bdef="none">사용하지 않음</button></div></div>';
+  return '<div class="ov center">'+(S.ev&&S.ev.kind==='card'?(B.online[S.ev.team]&&secretCard(S.ev.cardId,S.ev.team,-1)?cardBack(true):cardFace(S.ev.cardId,true)):S.ev?'<p style="font-size:1.2rem;font-weight:700">'+esc(S.ev.text)+'</p>':'')+'<span class="chip" style="background:var(--bad-soft);color:var(--bad)">손해 발생</span><h2 class="disp" style="font-size:2.4rem"><span style="color:'+v.color+'">'+esc(v.name)+'</span> — '+esc(d.h.label)+'!</h2>'+
+    (B.online[d.h.victim]?'<p style="font-size:1.15rem">'+esc(v.name)+' 팀 기기에서 고르는 중이에요. <b class="num">'+left+'초</b></p></div>':'<p style="font-size:1.15rem">보관 카드를 쓸 수 있어요. 팀 기기에서 고르거나 칠판에서 대신 눌러 주세요. <b class="num">'+left+'초</b></p>'+
+    '<div class="defend-btns">'+d.opts.map(function(o){return '<button class="btn big" data-bdef="'+o+'" style="background:'+(o==='shield'?'#1C6FD1':'var(--card-c)')+'">'+(o==='shield'?'방어막 사용':'불운 떠넘기기')+'</button>'}).join('')+'<button class="btn big ghost" data-bdef="none">사용하지 않음</button></div></div>');
 }
 function discardOverlay(){
   var d=S.discard,t=S.teams[d.team],left=Math.max(0,Math.ceil((d.ends-Date.now())/1000));
   return '<div class="ov center"><h2 class="disp" style="font-size:2.2rem">'+esc(t.name)+' 보관 카드가 가득 찼어요 (최대 '+HAND_MAX+'장)</h2><p style="font-size:1.1rem">한 장을 버려 주세요. <b class="num">'+left+'초</b> 안에 고르지 않으면 새 카드를 버려요.</p>'+
-    '<div class="defend-btns">'+t.hand.map(function(id,i){return '<button class="btn big ghost" data-bdis="'+i+'">'+CARD_DEF[id].n+' 버리기</button>'}).join('')+'<button class="btn big" data-bdis="new">새 카드('+CARD_DEF[d.nw].n+') 버리기</button></div></div>';
+    (B.online[d.team]?'<p style="font-size:1.1rem">'+esc(t.name)+' 팀 기기에서 고르는 중이에요. (카드 내용은 비밀!)</p></div>':'<div class="defend-btns">'+t.hand.map(function(id,i){return '<button class="btn big ghost" data-bdis="'+i+'">'+CARD_DEF[id].n+' 버리기</button>'}).join('')+'<button class="btn big" data-bdis="new">새 카드('+CARD_DEF[d.nw].n+') 버리기</button></div></div>');
 }
 function forkOverlay(){
   var f=S.fork,F=FORKS[NODES[f.node].fork],t=S.teams[f.team];
@@ -1962,7 +1980,7 @@ function infoHTML(ev){return ev&&ev.info?'<div class="info"><b>'+esc(ev.info.h)+
 function notesHTML(ev){var a=(ev.notes||[]).slice();if(ev.note)a.push(ev.note);return a.length?'<div class="notes">'+a.map(function(x){return '<p>'+esc(x)+'</p>'}).join('')+'</div>':''}
 function eventOverlay(){
   var ev=S.ev,t=S.teams[ev.team];
-  if(ev.kind==='card')return '<div class="ov center"><span class="chip"><span class="tc" style="background:'+t.color+'"></span>'+esc(t.name)+'이 뽑은 카드</span>'+cardFace(ev.cardId)+(ev.lines.length?deltasHTML(ev.lines,S.teams):'')+notesHTML(ev)+'</div>';
+  if(ev.kind==='card')return '<div class="ov center"><span class="chip"><span class="tc" style="background:'+t.color+'"></span>'+esc(t.name)+'이 뽑은 카드</span>'+(B.online[ev.team]&&secretCard(ev.cardId,ev.team,-1)?cardBack():cardFace(ev.cardId))+(ev.lines.length?deltasHTML(ev.lines,S.teams):'')+notesHTML(ev)+'</div>';
   return '<div class="ov center"><div class="evcard '+(ev.kind==='stop'?'stop':'')+'"><span class="k">'+(ev.kind==='finish'?'완주':esc(ev.title)+' · '+esc(t.name))+'</span><h2>'+esc(ev.text)+'</h2>'+(ev.lines.length?deltasHTML(ev.lines,S.teams):'')+notesHTML(ev)+infoHTML(ev)+'</div></div>';
 }
 
@@ -1994,7 +2012,7 @@ function updateLobby(full){
   $('#l-tc').innerHTML=[2,3,4].map(function(n){return '<button data-tc="'+n+'" class="'+(S.teamCount===n?'sel':'')+'">'+n+'팀</button>'}).join('');
   $('#l-qt').innerHTML=[15,20,30].map(function(n){return '<button data-qt="'+n+'" class="'+(S.qTime===n?'sel':'')+'">'+n+'초</button>'}).join('');
   $('#l-rd').textContent=S.maxRounds;
-  $('#l-est').textContent='예상 약 '+Math.round(S.teamCount*S.maxRounds*1.1+5)+'분 · 완주까지 '+SHORTEST+'~'+LONGEST+'칸 (룰렛 평균 5.5칸)';
+  $('#l-est').textContent='예상 약 '+Math.round(S.teamCount*S.maxRounds*0.7+5)+'분 · 완주까지 '+SHORTEST+'~'+LONGEST+'칸 (룰렛 1~'+ROLL_MAX+', 평균 '+((ROLL_MAX+1)/2)+'칸)';
   var box=$('#l-names');
   if(full||box.children.length!==S.teamCount){
     box.innerHTML=S.names.slice(0,S.teamCount).map(function(n,i){return '<label class="nrow"><span class="tc" style="background:'+TC[i]+'"></span><input id="name-'+i+'" data-name="'+i+'" value="'+esc(n)+'" maxlength="10" aria-label="'+(i+1)+'번 팀 이름"><span class="dot" data-on="'+i+'"></span></label>'}).join('');
@@ -2061,8 +2079,22 @@ function renderTeam(force){
   var head='<div class="thead wrap">'+(me&&s?avatarHTML(s.teams,T.me,44):'')+'<span class="nm">'+(me?esc(me.name):esc(TH.title))+'</span>'+(me&&me.job?'<span class="jb">'+JOBS[me.job].name+'</span>':'')+'<span class="sp"></span>'+(me?'<span class="sc num">'+me.score.toLocaleString('ko-KR')+'<small>'+esc(TH.money)+'</small></span>':'')+'</div>';
   var body=teamBody(s,me)+(s&&me?handHTML(s,me):'');
   var foot='<div class="tfoot wrap"><span class="chip"><span class="dot'+(T.board?' on':'')+'"></span>'+(T.board?'칠판과 연결됨':'칠판 찾는 중')+'</span>'+(T.code?'<span>코드 <b class="num">'+esc(T.code)+'</b></span>':'')+'<span class="sp"></span>'+(T.code?'<button class="linkbtn" id="t-leave">'+(T.me!=null?'팀 바꾸기':'코드 바꾸기')+'</button>':'<button class="linkbtn" id="t-home">처음 화면으로</button>')+'</div>';
-  app.innerHTML='<div class="tm" style="--tc:'+(me?me.color:'var(--ink)')+'">'+head+'<div class="tbody wrap">'+body+'</div>'+foot+'</div>';
+  var showMap=s&&me&&TMAP_PHASES.indexOf(s.phase)>=0;
+  app.innerHTML='<div class="tm" style="--tc:'+(me?me.color:'var(--ink)')+'">'+head+'<div class="tbody wrap">'+(showMap?'<div id="tmap-slot"></div>':'')+body+'</div>'+foot+'</div>';
+  if(showMap)mountTeamMap(s);
   bindTeam();teamTick();
+}
+var TMAP_PHASES=['turn','rolling','moving','fork','event','defend','dump','discard'];
+function mountTeamMap(s){
+  var slot=$('#tmap-slot');if(!slot)return;
+  if(!T.mapEl||T.mapTitle!==TH.title){
+    var d=document.createElement('div');d.className='tmap';var keep=S;S={teams:[],cur:-1,phase:'x'};
+    try{d.innerHTML=mapSVG()+'<svg class="tmap-tok" viewBox="0 0 1600 900"></svg>'}finally{S=keep}
+    T.mapEl=d;T.mapTitle=TH.title;
+  }
+  var keep2=S;S={teams:s.teams,cur:s.cur,phase:s.phase,moving:s.moving};
+  try{T.mapEl.querySelector('.tmap-tok').innerHTML=tokensSVG()}finally{S=keep2}
+  slot.replaceWith(T.mapEl);
 }
 function teamBody(s,me){
   if(!T.code||(!s&&T.err&&!TG)){
@@ -2084,10 +2116,10 @@ function teamBody(s,me){
       return '<div class="hero-msg" style="padding-block:10px"><h2>'+esc(TH.jobQuestion)+'</h2><p>고른 '+esc(TH.jobWord)+'의 단원 문제가 나오면 상금 1.5배! 다음은 '+esc(TH.exam)+'!</p></div><div class="tjobs">'+JK.map(function(j){var J=JOBS[j];return '<button class="tjob'+(me.job===j?' sel':'')+'" data-job="'+j+'" style="background:'+J.soft+';color:'+J.hex+'"><h3>'+esc(J.name)+'</h3><span style="color:var(--ink)">'+esc(J.unit)+' · '+esc(J.desc)+'</span></button>'}).join('')+'</div>'+
         (CHARS.length?'<h3 style="margin-top:6px">우리 팀 캐릭터</h3><div class="chars">'+CHARS.map(function(c){var tk=taken[c];return '<button class="charbtn'+(me.char===c?' sel':'')+'" data-char="'+c+'"'+(tk?' disabled':'')+'><img src="'+imgSrc('tok_'+c)+'" alt="">'+(tk?'<small>'+esc(tk)+'</small>':'')+'</button>'}).join('')+'</div>':'');
     case 'turn':
-      if(isMe)return '<div class="hero-msg"><h2>우리 팀 차례!</h2><p>'+(s.twice?'<b>룰렛 두 번!</b> 두 번 돌려서 큰 수로 가요.':'룰렛을 돌려 앞으로 나아가요. (1~10칸)')+'</p></div><div style="display:grid;place-items:center"><button class="rollbtn" id="t-roll">룰렛<br>돌리기</button></div>';
-      return '<div class="hero-msg"><h2>'+esc(cur.name)+' 차례</h2><p>칠판을 보면서 기다려 주세요. 문제가 나오면 우리 팀도 함께 풀어요!</p></div>'+miniBoard(s);
+      if(isMe)return '<div class="hero-msg"><h2>우리 팀 차례!</h2><p>'+(s.twice?'<b>룰렛 두 번!</b> 두 번 돌려서 큰 수로 가요.':'룰렛을 돌려 앞으로 나아가요. (1~'+ROLL_MAX+'칸)')+'</p></div><div style="display:grid;place-items:center"><button class="rollbtn" id="t-roll">룰렛<br>돌리기</button></div>';
+      return '<div class="hero-msg"><h2>'+esc(cur.name)+' 차례</h2><p>위 게임판을 보면서 기다려요. 문제가 나오면 우리 팀도 함께 풀어요!</p></div>'+miniBoard(s);
     case 'rolling':case 'moving':
-      return '<div class="hero-msg">'+(s.dice?wheelHTML(s.dice.v,s.dice.rolling?'spin':(s.phase==='rolling'?'settle':'static'),true):'')+'<h2>'+esc(cur.name)+(s.dice&&!s.dice.rolling?' '+s.dice.v+'칸 이동':' 룰렛 돌리는 중')+'</h2></div>';
+      return '<div class="hero-msg" style="padding-block:6px">'+(s.dice?wheelHTML(s.dice.v,s.dice.rolling?'spin':(s.phase==='rolling'?'settle':'static'),true,ROLL_MAX):'')+'<h2>'+esc(cur.name)+(s.dice&&!s.dice.rolling?' '+s.dice.v+'칸 이동':' 룰렛 돌리는 중')+(s.phase==='moving'&&s.moving?' · 남은 칸 '+s.moving.left:'')+'</h2>'+(s.flash?'<p>'+esc(s.flash)+'</p>':'')+'</div>';
     case 'fork':
       if(!s.fork)return '';
       if(s.fork.team===T.me)return '<div class="hero-msg" style="padding-block:10px"><h2>'+esc(s.fork.title)+'</h2><p>어느 길로 갈까요? 팀원과 상의해서 골라요.</p></div><div class="tjobs">'+s.fork.opts.map(function(op,i){return '<button class="tjob" data-fork="'+i+'" style="background:var(--card);box-shadow:inset 0 0 0 2px var(--line)"><h3>'+esc(op.label)+'</h3><span>'+esc(op.desc)+'</span></button>'}).join('')+'</div>';
@@ -2109,7 +2141,7 @@ function teamBody(s,me){
     case 'reveal':return teamReveal(s,me);
     case 'event':
       var ev=s.ev;if(!ev)return '';
-      if(ev.kind==='card')return '<div class="hero-msg"><span class="chip">'+esc(s.teams[ev.team].name)+'이 뽑은 카드</span>'+cardFace(ev.cardId,true)+deltasHTML(ev.lines,s.teams)+notesHTML(ev)+'</div>'+miniBoard(s);
+      if(ev.kind==='card')return '<div class="hero-msg"><span class="chip">'+esc(s.teams[ev.team].name)+'이 뽑은 카드</span>'+(secretCard(ev.cardId,ev.team,T.me)?cardBack(true):cardFace(ev.cardId,true))+deltasHTML(ev.lines,s.teams)+notesHTML(ev)+'</div>'+miniBoard(s);
       return '<div class="hero-msg"><span class="chip" style="background:var(--gold-soft);color:var(--gold)">'+(ev.kind==='finish'?'완주':esc(ev.title)+' · '+esc(s.teams[ev.team].name))+'</span><h2 style="font-family:var(--body);font-weight:700;font-size:1.6rem">'+esc(ev.text)+'</h2>'+deltasHTML(ev.lines,s.teams)+notesHTML(ev)+infoHTML(ev)+'</div>'+miniBoard(s);
     case 'end':
       return '<div class="hero-msg" style="padding-block:10px"><h2>게임 종료</h2><p>최종 '+esc(TH.rankTitle)+'</p></div>'+rankingHTML(s.teams);
