@@ -648,9 +648,9 @@ var DEFAULT_THEME={
   {
    "t": "새로운 공동 연구 제안이 들어왔다! 함께할 연구 주제를 골라 보자.",
    "e": {
-    "lotto": 1000
+    "lotto": 700
    }
-  },{"t":"로또를 샀다! 인생 역전의 기회, 모두 함께 번호를 골라 보자.","e":{"jackpot":1000}}
+  },{"t":"로또를 샀다! 인생 역전의 기회, 모두 함께 번호를 골라 보자.","e":{"jackpot":500}}
  ],
  "cards": {},
  "money": "만원",
@@ -2176,7 +2176,7 @@ function nobelCards(){
   return cards;
 }
 function startLotto(ti,amt,done,kind){
-  kind=kind||'nobel';B.lottoDone=done;var carry=(kind==='num'?S.lottoCarry:S.nobelCarry)||0;
+  kind=kind||'nobel';B.lottoDone=done;var carry=0;   /* 이월 없음(2026-12-16 선생님 결정) */
   var cards=kind==='num'?[]:(nobelCards()||[]);var ans=-1;cards.forEach(function(c,i){if(c.real)ans=i+1});
   S.lotto={kind:kind,id:'l'+Date.now(),by:ti,amt:amt+carry,carry:carry,picks:S.teams.map(function(){return []}),cards:cards,ans:ans,n:cards.length||10,ends:Date.now()+LOTTO_SEC*1000,spinning:false,v:null,winner:null,drawn:false};
   S.phase='lotto';B.busy=false;commit();setTimeout(function(){if(S.phase==='lotto'&&S.lotto&&S.lotto.v==null)renderBoard()},3100);
@@ -2208,7 +2208,7 @@ function lottoDraw(){
   if(Lo.kind==='num'){setTimeout(function(){Lo.spinning=false;Lo.settle=true;commit();setTimeout(function(){
     Lo.settle=false;Lo.drawn=true;var w=lottoTaken(Lo.v);Lo.winner=w;var ev=S.ev;
     if(w>=0){ev.lines.push([w,addPts(w,Lo.amt)]);S.lottoCarry=0;note(S.teams[w].name+' 로또 당첨! 당첨금 '+W(Lo.amt));toast(S.teams[w].name+' 로또 당첨!')}
-    else{S.lottoCarry=Lo.amt;note('당첨 번호는 '+Lo.v+'! 고른 팀이 없어 당첨금 '+W(Lo.amt)+'은 다음 로또로 이월!')}
+    else{note('당첨 번호는 '+Lo.v+'! 이번에는 당첨된 팀이 없어요.')}
     B.busy=false;commit()},1800)},1300);return}
   setTimeout(function(){
     Lo.spinning=false;Lo.drawn=true;var w=lottoTaken(Lo.v);Lo.winner=w;
@@ -2216,7 +2216,7 @@ function lottoDraw(){
     if(c&&c.real)ev.info={h:Lo.v+'번 · '+c.y+'년 노벨 '+c.f+' · '+c.who,p:c.t+' — '+c.d};
     if(w>=0){ev.lines.push([w,addPts(w,Lo.amt)]);S.teams[w].salary=salOf(S.teams[w])+LOTTO_SAL;S.nobelCarry=0;
       note(S.teams[w].name+'이 함께한 연구가 '+TH.nlPrize+' 수상! 보상 '+W(Lo.amt)+' + '+TH.pay+' '+W(LOTTO_SAL)+' 인상');toast(S.teams[w].name+' '+TH.nlPrize+' 수상!')}
-    else{S.nobelCarry=Lo.amt;note(Lo.v+'번 연구가 '+TH.nlPrize+'을 받았지만 함께한 팀이 없어요. 보상 '+W(Lo.amt)+'은 다음 기회로 이월!')}
+    else{note(Lo.v+'번 연구가 '+TH.nlPrize+'을 받았지만 함께한 팀이 없어요. 아쉽지만 이번 보상은 사라져요.')}
     B.busy=false;commit();
   },2600);
 }
@@ -2381,7 +2381,7 @@ function primary(){
 function primaryAction(fromKey){var p=primary();if(!p||(fromKey&&p.key===false))return false;p.fn();return true}
 
 /* 게임 버전: 고칠 때마다 바꿈 (첫 화면·칠판·아이패드에 표시, 칠판과 아이패드 버전이 다르면 아이패드에 새로고침 안내) */
-var APP_VER='2026.12.16-1545';
+var APP_VER='2026.12.16-1600';
 function verLabel(v){v=v||APP_VER;var m=String(v).match(/^(\d+)\.(\d+)\.(\d+)-(\d\d)(\d\d)/);return m?(+m[2])+'월 '+(+m[3])+'일 '+m[4]+':'+m[5]+' 버전':v}
 /* --- 칠판 렌더 --- */
 function renderBar(){var el=$('#bar');if(el)el.innerHTML=barInner()}
@@ -2800,7 +2800,7 @@ function jackpotOverlay(s,team){
   var head='<span class="chip" style="background:#FFE3EC;color:#B3264F">인생 역전 로또 · 당첨금 '+W(Lo.amt)+(Lo.carry?' (이월 포함)':'')+'</span>';
   if(Lo.v!=null){
     var w=Lo.drawn?Lo.winner:-1;
-    var res=Lo.drawn?(w>=0?'당첨 번호 '+Lo.v+'! <span style="color:'+s.teams[w].color+'">'+esc(s.teams[w].name)+'</span> 당첨!':'당첨 번호 '+Lo.v+' — 당첨자 없음! 당첨금 이월'):'두구두구… 당첨 번호는?';
+    var res=Lo.drawn?(w>=0?'당첨 번호 '+Lo.v+'! <span style="color:'+s.teams[w].color+'">'+esc(s.teams[w].name)+'</span> 당첨!':'당첨 번호 '+Lo.v+' — 아쉽게도 당첨된 팀이 없어요!'):'두구두구… 당첨 번호는?';
     var wh=wheelHTML(Lo.v,Lo.spinning?'spin':Lo.drawn?'static':'settle',true);
     return (team?'<div class="hero-msg" style="padding-block:6px">':'<div class="ov center" style="background:rgba(255,255,255,.94)">')+head+wh+'<h2 class="disp" style="font-size:'+(team?'1.6rem':'2.4rem')+'">'+res+'</h2>'+(Lo.drawn&&s.ev&&s.ev.lines&&s.ev.lines.length?deltasHTML(s.ev.lines,s.teams):'')+(team?'</div>':'')+lottoGrid(s,team)+(team?'':'</div>');
   }
@@ -2815,7 +2815,7 @@ function lottoOverlay(s,team){
   var head='<span class="chip" style="background:#FFF3C4;color:#8A6500">'+(Lo.drawn?esc(TH.nlPrize)+' 발표 · 보상 ':esc(TH.nlChip)+' · 성공 보상 ')+W(Lo.amt)+(Lo.carry?' (이월 포함)':'')+'</span>';
   if(Lo.spinning||Lo.drawn){
     var w=Lo.drawn?Lo.winner:-1;
-    var res=Lo.drawn?(w>=0?'<span style="color:'+s.teams[w].color+'">'+esc(s.teams[w].name)+'</span>이 함께한 '+Lo.v+'번 연구가 '+esc(TH.nlPrize)+' 수상!':Lo.v+'번 연구가 '+esc(TH.nlPrize)+' 수상! 함께한 팀이 없어 보상 이월'):'두구두구… 과연 결과는?';
+    var res=Lo.drawn?(w>=0?'<span style="color:'+s.teams[w].color+'">'+esc(s.teams[w].name)+'</span>이 함께한 '+Lo.v+'번 연구가 '+esc(TH.nlPrize)+' 수상!':Lo.v+'번 연구가 '+esc(TH.nlPrize)+' 수상! 아쉽게도 함께한 팀이 없어요'):'두구두구… 과연 결과는?';
     var c=Lo.drawn&&Lo.cards[Lo.v-1];
     var info=c&&c.real?'<div class="info"><b>'+c.y+'년 노벨 '+esc(c.f)+' · '+esc(c.who)+'</b>'+esc(c.t)+' — '+esc(c.d)+'</div>':'';
     return (team?'<div class="hero-msg" style="padding-block:6px">':'<div class="ov center" style="background:rgba(255,255,255,.94)">')+head+'<h2 class="disp" style="font-size:'+(team?'1.6rem':'2.4rem')+'">'+res+'</h2>'+info+(Lo.drawn&&s.ev&&s.ev.lines&&s.ev.lines.length?deltasHTML(s.ev.lines,s.teams):'')+(team?'</div>':'')+lottoGrid(s,team)+(team?'':'</div>');
