@@ -1690,7 +1690,10 @@ var SFX={on:store.get('sg-sfx')!==false,ctx:null,vol:0.9,
   fanfare:function(){var self=this,N=[523,659,784,1047];N.forEach(function(f,i){self.tone(f,0.18,{type:'triangle',vol:0.2,at:i*0.11})});
     N.forEach(function(f){self.tone(f,0.9,{type:'triangle',vol:0.12,at:0.5})});this.tone(1568,0.9,{vol:0.08,at:0.5})}
 };
-function sfxUnlock(){if(location.hash!=='#board')return;if(SFX.on)SFX.ac();try{var c=audioCtx();if(c&&c.state==='suspended'){var pr=c.resume();if(pr&&pr.catch)pr.catch(function(){})}}catch(e){}bgmUpdate()}
+function sfxUnlock(){if(location.hash!=='#board'&&location.hash!=='#fx')return;if(SFX.on)SFX.ac();
+  try{var c=audioCtx();if(c){if(c.state==='suspended'){var pr=c.resume();if(pr&&pr.catch)pr.catch(function(){})}
+    if(!window.__unlocked){window.__unlocked=true;var b=c.createBuffer(1,1,22050),src=c.createBufferSource();src.buffer=b;src.connect(c.destination);src.start(0)}}}catch(e){}   /* 아이패드(사파리): 첫 터치 때 소리 잠금 풀기 */
+  if(location.hash==='#board')bgmUpdate()}
 /* ===== 배경음악(칠판에서만): 브라우저가 직접 연주하는 단순한 반복 음악 =====
    lobby(대기실·직업 고르기·입사 시험·끝) / board(게임판) / question(문제 풀 때·로또). 노래 듣기 문제에서는 멈춤, 정답 공개 때는 작게 */
 function mf(m){return 440*Math.pow(2,(m-69)/12)}
@@ -1746,7 +1749,7 @@ function bgmUpdate(){
   else if(ph==='lotto')n='question';
   BGM.duck=ph==='reveal';BGM.force=false;BGM.play(n);
 }
-document.addEventListener('pointerdown',sfxUnlock,true);document.addEventListener('keydown',sfxUnlock,true);
+document.addEventListener('pointerdown',sfxUnlock,true);document.addEventListener('touchend',sfxUnlock,true);document.addEventListener('click',sfxUnlock,true);document.addEventListener('keydown',sfxUnlock,true);
 /* 꽃가루 */
 function confetti(n){
   var box=document.getElementById('fx');if(!box){box=document.createElement('div');box.id='fx';document.body.appendChild(box)}
@@ -2381,7 +2384,7 @@ function primary(){
 function primaryAction(fromKey){var p=primary();if(!p||(fromKey&&p.key===false))return false;p.fn();return true}
 
 /* 게임 버전: 고칠 때마다 바꿈 (첫 화면·칠판·아이패드에 표시, 칠판과 아이패드 버전이 다르면 아이패드에 새로고침 안내) */
-var APP_VER='2026.12.16-1600';
+var APP_VER='2026.12.16-1610';
 function verLabel(v){v=v||APP_VER;var m=String(v).match(/^(\d+)\.(\d+)\.(\d+)-(\d\d)(\d\d)/);return m?(+m[2])+'월 '+(+m[3])+'일 '+m[4]+':'+m[5]+' 버전':v}
 /* --- 칠판 렌더 --- */
 function renderBar(){var el=$('#bar');if(el)el.innerHTML=barInner()}
