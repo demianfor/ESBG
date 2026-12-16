@@ -1214,9 +1214,9 @@ function renderSongs(){
   if(app.querySelector('.songs')){app.querySelectorAll('.srow2').forEach(function(r,i){r.classList.toggle('on',SONG.cur===i);var e=r.querySelector('.sst');if(e)e.textContent=songStatText(SONG.stat[i])});return}
   SONGP=null;
   app.innerHTML='<div class="songs wrap"><div class="songs-in"><a href="#" class="linkbtn">← 처음 화면</a><h1>노래 문제 미리 듣기</h1>'+
-    '<p class="note">곡마다 [구간 듣기]를 눌러 게임에서 나올 부분이 잘 재생되는지 확인하세요. 미리 듣기에서는 플레이어가 보여요. 게임 중에는 숨겨진 채 소리만 나와요.</p>'+
+    '<p class="note">곡마다 [구간 듣기]를 눌러 잘 재생되는지 확인하세요. 미리 듣기는 확인용이라 앞 10초만 나와요. <b>게임에서는 문제 시간('+SHORT_TIME+'초) 내내 노래가 나오고, 정답을 공개하면 멈춰요.</b> 미리 듣기에서는 플레이어가 보이지만, 게임 중에는 숨겨진 채 소리만 나와요.</p>'+
     '<div class="songs-grid"><div class="songs-player"><div id="songp"></div></div><div class="songs-list">'+
-    (list.length?list.map(function(x,i){var st=SONG.stat[i];return '<div class="srow2'+(SONG.cur===i?' on':'')+'"><div><b>'+esc(x.e||x.q)+'</b><small>'+fmtT(+x.st||0)+'부터 '+(+x.dur||10)+'초 · 보기: '+esc((x.o||[]).join(', '))+'</small>'+
+    (list.length?list.map(function(x,i){var st=SONG.stat[i];return '<div class="srow2'+(SONG.cur===i?' on':'')+'"><div><b>'+esc(x.e||x.q)+'</b><small>'+fmtT(+x.st||0)+'부터 재생 · 가수: '+esc(artistList(x).slice(0,2).join(', '))+'</small>'+
       '<span class="sst">'+songStatText(st)+'</span></div>'+
       '<button class="btn" data-song="'+i+'">▶ 구간 듣기</button></div>'}).join(''):'<p>아직 노래 문제가 없어요.</p>')+
     '</div></div></div></div>';
