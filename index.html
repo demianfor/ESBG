@@ -1647,7 +1647,7 @@ function sfxUnlock(){if(location.hash!=='#board')return;if(SFX.on)SFX.ac();try{v
 /* ===== 배경음악(칠판에서만): 브라우저가 직접 연주하는 단순한 반복 음악 =====
    lobby(대기실·직업 고르기·입사 시험·끝) / board(게임판) / question(문제 풀 때·로또). 노래 듣기 문제에서는 멈춤, 정답 공개 때는 작게 */
 function mf(m){return 440*Math.pow(2,(m-69)/12)}
-var BGM={lv:(function(){var v=store.get('sg-bgm');return v==null?2:Math.max(0,Math.min(3,+v||0))})(),GAIN:[0,0.05,0.09,0.15],LVN:['끔','작게','보통','크게'],
+var BGM={lv:(function(){var v=store.get('sg-bgm');return v==null?2:Math.max(0,Math.min(3,+v||0))})(),GAIN:[0,0.11,0.2,0.32],LVN:['끔','작게','보통','크게'],
   ctx:null,master:null,cur:null,step:0,next:0,timer:null,duck:false,force:false,
   init:function(){var c=audioCtx();if(!c)return null;if(!this.master){this.ctx=c;this.master=c.createGain();this.master.gain.value=0.0001;this.master.connect(c.destination)}if(c.state==='suspended'){try{var pr=c.resume();if(pr&&pr.catch)pr.catch(function(){})}catch(e){}}return c},
   level:function(){var l=this.force?(this.lv||2):this.lv;return this.GAIN[l]*(this.duck?0.4:1)},
