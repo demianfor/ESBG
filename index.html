@@ -124,6 +124,11 @@ p{margin:0}
 /* 지도 SVG */
 .tile-label{font-family:var(--body);font-weight:700;fill:var(--ink)}
 .tile-kind{font-family:var(--body);font-weight:600;font-size:11px;letter-spacing:.06em}
+.tile-ic{font-size:24px;font-family:'Apple Color Emoji','Segoe UI Emoji','Noto Color Emoji',sans-serif}
+.legend{margin-top:12px;background:var(--card);border-radius:16px;padding:10px 12px;box-shadow:inset 0 0 0 1px var(--line);display:grid;grid-template-columns:1fr 1fr;gap:5px 10px;font-size:.8rem}
+.legend h4{grid-column:1/-1;margin:0 0 2px;font-size:.8rem;color:var(--muted);font-weight:700}
+.legend .lg{display:flex;align-items:center;gap:7px;min-width:0}.legend i{font-style:normal;flex:none;width:30px;height:26px;border-radius:7px;border:2px solid;display:grid;place-items:center;font-size:15px;font-family:'Apple Color Emoji','Segoe UI Emoji','Noto Color Emoji',sans-serif}
+.legend b{display:block;font-size:.84rem;line-height:1.15;white-space:nowrap}.legend small{display:block;font-weight:600;color:var(--muted);font-size:.68rem;line-height:1.15;white-space:nowrap}
 .lane-label{font-family:var(--display);font-size:22px;paint-order:stroke;stroke:rgba(255,255,255,.9);stroke-width:5px;stroke-linejoin:round}
 .rl{paint-order:stroke;stroke:rgba(255,255,255,.92);stroke-width:4px;stroke-linejoin:round}
 .codeqr{display:flex;gap:22px;align-items:center;flex-wrap:wrap}.qrbox{display:grid;gap:6px;justify-items:center;text-align:center;color:var(--muted);font-weight:700;font-size:.85rem;line-height:1.35}
@@ -134,7 +139,9 @@ p{margin:0}
 .endbtns{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:6px}
 .inprog{margin:0;background:#E7F5EC;color:#1F6B45;border-radius:12px;padding:10px 14px;font-weight:700}
 .rollpanel{margin-top:12px;background:var(--card);border-radius:16px;padding:12px;box-shadow:inset 0 0 0 1px var(--line);display:grid;justify-items:center;gap:8px;text-align:center}
-.rollpanel .wheel.small{width:min(210px,100%)}.rptxt{font-weight:700;font-size:1.15rem;line-height:1.35;display:grid;gap:2px}.rptxt small{font-size:.75rem;color:var(--muted);font-weight:600}
+.rollpanel .wheel.small{width:min(210px,100%)}
+.scores>*{flex:none}
+.scores.tight .rollpanel{grid-template-columns:128px 1fr;justify-items:start;text-align:left;align-items:center;gap:12px}.scores.tight .rollpanel .wheel.small{width:128px}.rptxt{font-weight:700;font-size:1.15rem;line-height:1.35;display:grid;gap:2px}.rptxt small{font-size:.75rem;color:var(--muted);font-weight:600}
 .rpn{font-family:var(--display);font-size:2.2rem;color:var(--bad);margin:0 2px}
 .vtag{font-size:.78rem;font-weight:700;color:var(--muted);background:var(--wash);border-radius:999px;padding:3px 10px;white-space:nowrap}
 .ver{margin:0;font-weight:700;color:var(--muted)}.ver small{font-weight:400}
@@ -1241,14 +1248,16 @@ var FORKS={
  B:{title:TH.forks.B.title,opts:[{label:TH.forks.B.short,desc:'지름길 · 4칸 빠르고 어려운 문제만! 맞히면 상금 1.5배, 한 번 쉬기 칸 1개'},{label:TH.forks.B.long,desc:'돌아가는 길 · 쉬어가기와 역전카드가 있는 길'}]},
  C:{title:TH.forks.C.title,opts:[{label:TH.forks.C.short,desc:'지름길 · 3칸 빠르지만 한 번 쉬기 칸이 있는 길'},{label:TH.forks.C.long,desc:'돌아가는 길 · '+TH.payDay+'을 한 번 더 지나는 길'}]}
 };
+/* 칸 종류: 그림(ic)과 짧은 이름(main)으로 한눈에 알아보게. leg = 칠판 오른쪽 '칸 안내'에 쓰는 설명 */
 var TILE={
- Q:{fill:'#FFFFFF',stroke:'#36434D',kind:'문제',main:'전 단원'},
- P:{fill:'#FBE3EC',stroke:PLAY_HEX,kind:'쉬어가기',main:'놀이 문제'},
- R:{fill:'#E4E7EC',stroke:'#4B5563',kind:'휴식',main:'한 번 쉬기'},
- E:{fill:'#FBEFD2',stroke:'#B97E06',kind:'인생',main:'이벤트',dash:1},
- C:{fill:'#FFE6D5',stroke:CARD_HEX,kind:'찬스',main:'역전카드'},
- PAY:{fill:'#DCF2E6',stroke:'#1F8455',kind:'월급날',main:TH.pay},
- DQ:{fill:DEEP_HEX,stroke:DEEP_HEX,kind:'상금 ×1.5',main:TH.deep,ink:'#FFFFFF'}
+ Q:{fill:'#FFFFFF',stroke:'#36434D',ic:'📝',main:'문제',leg:'학습 또는 놀이'},
+ P:{fill:'#F9CFDF',stroke:PLAY_HEX,ic:'🎮',main:'놀이 문제',leg:'쉬어가는 문제'},
+ R:{fill:'#D3D8DF',stroke:'#4B5563',ic:'💤',main:'한 번 쉬기',leg:'다음 차례 쉬기'},
+ E:{fill:'#FBE3A6',stroke:'#B97E06',ic:'🎲',main:'인생 이벤트',leg:'좋은 일·나쁜 일',dash:1},
+ C:{fill:'#FFD4B5',stroke:CARD_HEX,ic:'🃏',main:'역전카드',leg:'카드 뽑기'},
+ PAY:{fill:'#C3EBD3',stroke:'#1F8455',ic:'💰',main:TH.pay,leg:'지나가도 받음'},
+ DQ:{fill:DEEP_HEX,stroke:DEEP_HEX,ic:'🌊',main:TH.deep,leg:'어려움 · 상금 ×1.5',ink:'#FFFFFF'},
+ QJ:{ic:'🎓',main:'전공 문제',leg:'우리 직업 문제'}
 };
 /* ===== 공통 렌더 조각 ===== */
 var PIPS={1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]};
@@ -2387,7 +2396,7 @@ function primary(){
 function primaryAction(fromKey){var p=primary();if(!p||(fromKey&&p.key===false))return false;p.fn();return true}
 
 /* 게임 버전: 고칠 때마다 바꿈 (첫 화면·칠판·아이패드에 표시, 칠판과 아이패드 버전이 다르면 아이패드에 새로고침 안내) */
-var APP_VER='2026.12.16-1940';
+var APP_VER='2026.12.16-2250';
 function verLabel(v){v=v||APP_VER;var m=String(v).match(/^(\d+)\.(\d+)\.(\d+)-(\d\d)(\d\d)/);return m?(+m[2])+'월 '+(+m[3])+'일 '+m[4]+':'+m[5]+' 버전':v}
 /* --- 칠판 렌더 --- */
 function renderBar(){var el=$('#bar');if(el)el.innerHTML=barInner()}
@@ -2586,17 +2595,22 @@ function renderBoard(){
   B.mounted='game';
   var p=primary();
   app.innerHTML='<div class="bd"><div class="bar wrap" id="bar">'+barInner()+'</div>'+
-   '<div class="stage wrap"><section class="map'+(IMG.bg_lab?' lush':'')+'" id="map">'+mapSVG()+overlayHTML()+cutBanner()+(S.toast&&Date.now()-S.toast.at<3500?'<div class="toast">'+esc(S.toast.text)+'</div>':'')+'</section><aside class="scores" aria-label="현황판">'+scoresHTML()+rollPanel()+'</aside></div>'+
+   '<div class="stage wrap"><section class="map'+(IMG.bg_lab?' lush':'')+'" id="map">'+mapSVG()+overlayHTML()+cutBanner()+(S.toast&&Date.now()-S.toast.at<3500?'<div class="toast">'+esc(S.toast.text)+'</div>':'')+'</section><aside class="scores'+(S.teams&&S.teams.length>=3?' tight':'')+'" aria-label="현황판">'+scoresHTML()+rollPanel()+legendHTML()+'</aside></div>'+
    '<div class="actions wrap"><div class="msg">'+phaseMsg()+'</div>'+(p?'<button class="btn big" id="b-primary">'+p.label+'</button>':'')+'</div></div>';
   camApply('board','#map > svg',camTarget(S,720));
   ytSync();
 }
+function legendHTML(){
+  if(['lobby','job','exam','examres','end'].indexOf(S.phase)>=0||!S.teams||!S.teams.length)return '';
+  var L=['Q','P','QJ','DQ','C','E','PAY','R'].map(function(k){var t=TILE[k],J=k==='QJ'?JOBS[(S.teams[S.cur]||S.teams[0]).job]||JOBS[JK[0]]:null;
+    return '<div class="lg"><i style="background:'+(J?J.soft:t.fill)+';border-color:'+(J?J.hex:t.stroke)+'">'+t.ic+'</i><div><b>'+(k==='QJ'?'전공 문제':esc(t.main))+'</b><small>'+esc(t.leg)+'</small></div></div>'}).join('');
+  return '<div class="legend"><h4>칸 안내</h4>'+L+'</div>'}
 function rollPanel(){
   var ph=S.phase;if(['turn','rolling','moving','fork'].indexOf(ph)<0||!S.teams[S.cur])return '';
   var t=S.teams[S.cur],d=S.dice&&(ph!=='turn')?S.dice:null,txt;
   if(ph==='turn')txt='<b style="color:'+t.color+'">'+esc(t.name)+'</b> 차례'+(S.twice?' · 룰렛 두 번!':'')+'<small>게임판의 점선 숫자 = 룰렛이 그 숫자면 도착하는 칸</small>';
-  else if(ph==='rolling')txt=d&&d.rolling?'<b style="color:'+t.color+'">'+esc(t.name)+'</b> 룰렛 돌리는 중…':'<b style="color:'+t.color+'">'+esc(t.name)+'</b> '+(d&&d.rolls?'<small>('+d.rolls.join(', ')+' 중 큰 수)</small>':'')+'<span class="rpn">'+(d?d.v:'')+'</span>칸 이동!';
-  else txt='<b style="color:'+t.color+'">'+esc(t.name)+'</b> <span class="rpn">'+(d?d.v:'')+'</span>칸 이동'+(ph==='moving'&&S.moving?' · 남은 칸 '+S.moving.left:ph==='fork'?' · 갈림길!':'');
+  else if(ph==='rolling')txt=d&&d.rolling?'<b style="color:'+t.color+'">'+esc(t.name)+'</b><span>룰렛 돌리는 중…</span>':'<b style="color:'+t.color+'">'+esc(t.name)+'</b>'+(d&&d.rolls?'<small>('+d.rolls.join(', ')+' 중 큰 수)</small>':'')+'<span><span class="rpn">'+(d?d.v:'')+'</span>칸 이동!</span>';
+  else txt='<b style="color:'+t.color+'">'+esc(t.name)+'</b><span><span class="rpn">'+(d?d.v:'')+'</span>칸 이동'+(ph==='moving'&&S.moving?' · 남은 칸 '+S.moving.left:ph==='fork'?' · 갈림길!':'')+'</span>';
   return '<div class="rollpanel">'+wheelHTML(d?d.v:1,ph==='rolling'&&d?(d.rolling?'spin':'settle'):'static',true,ROLL_MAX)+'<div class="rptxt">'+txt+'</div></div>';
 }
 function cutBanner(){var c=S.cut;if(S.phase!=='moving'||!c||Date.now()-c.at>3000||!S.teams[c.team])return '';
@@ -2662,15 +2676,15 @@ function tileSVG(n){
     o+='<text x="'+x+'" y="'+(y+58)+'" text-anchor="middle" class="tile-kind" fill="#C0392B">'+esc(n.sub)+'</text>';
     return o;
   }
-  var st=TILE[n.type]||TILE.Q,stroke=st.stroke,fill=st.fill,main=st.main,kind=st.kind,ink=st.ink||'#14212B';
-  if(n.type==='QJ'){var J=JOBS[n.job];stroke=J.hex;fill=J.soft;main=J.unit;kind='전공 문제'}
+  var st=TILE[n.type]||TILE.Q,stroke=st.stroke,fill=st.fill,main=st.main,ink=st.ink||'#14212B';
+  if(n.type==='QJ'){var J=JOBS[n.job];stroke=J.hex;fill=J.soft;main='전공 '+J.unit}
   if(n.poly){
     o+='<path d="'+n.poly+'" fill="'+fill+'" stroke="'+stroke+'" stroke-width="2.5" stroke-linejoin="round"/>';
   } else {
     o+='<circle cx="'+x+'" cy="'+y+'" r="'+PLAZA+'" fill="'+fill+'" stroke="'+stroke+'" stroke-width="3"/><circle cx="'+x+'" cy="'+y+'" r="'+(PLAZA-5)+'" fill="none" stroke="'+stroke+'" stroke-width="1.5" opacity=".45"/>';
   }
-  o+='<text x="'+x+'" y="'+(y-9)+'" text-anchor="middle" class="tile-kind" fill="'+(n.type==='DQ'?'#9FD8EA':stroke)+'">'+kind+'</text>';
-  o+='<text x="'+x+'" y="'+(y+11)+'" text-anchor="middle" style="font-family:var(--body);font-weight:700;font-size:'+(main.length>=4?12.5:14)+'px" fill="'+ink+'">'+main+'</text>';
+  o+='<text x="'+x+'" y="'+(y-2)+'" text-anchor="middle" class="tile-ic">'+st.ic+'</text>';
+  o+='<text x="'+x+'" y="'+(y+20)+'" text-anchor="middle" style="font-family:var(--body);font-weight:800;font-size:'+(main.length>=5?12:main.length>=4?13:14.5)+'px" fill="'+ink+'">'+main+'</text>';
   return o;
 }
 function mapSVG(){
@@ -2755,13 +2769,14 @@ function previewSVG(){
     front=nf}
   var o='';Object.keys(lab).forEach(function(id){var n=NODES[id],L=lab[id],u=[];L.forEach(function(x){if(u.indexOf(x)<0)u.push(x)});
     var stopCut=(NODES[id].type==='STOP'||id==='GOAL')&&u[0]<ROLL_MAX,txt=stopCut?u[0]+'+':u.join('·');
-    o+='<g class="prevn" transform="translate('+n.x+','+(n.y-32)+')"><circle r="'+(txt.length>2?17:14)+'" fill="#fff" fill-opacity=".92" stroke="'+t.color+'" stroke-width="2.5" stroke-dasharray="4 3"/><text y="5" text-anchor="middle" fill="'+t.color+'" style="font-family:var(--display);font-size:'+(txt.length>2?12:15)+'px">'+txt+'</text></g>'});
+    o+='<g class="prevn" transform="translate('+n.x+','+(n.y-40)+')"><circle r="'+(txt.length>2?17:14)+'" fill="#fff" fill-opacity=".92" stroke="'+t.color+'" stroke-width="2.5" stroke-dasharray="4 3"/><text y="5" text-anchor="middle" fill="'+t.color+'" style="font-family:var(--display);font-size:'+(txt.length>2?12:15)+'px">'+txt+'</text></g>'});
   return o}
 function stepsSVG(){
   var M=S.mpath;if(!M||!M.ids||!M.ids.length||!S.teams||!S.teams[M.team])return '';
+  if(S.phase==='turn'||(S.phase==='rolling'&&S.dice&&S.dice.rolling))return '';   /* 다음 차례의 점선 미리 보기와 겹치지 않게, 지난 이동 번호는 숨김(아래 안내 줄에 '지난 이동'으로 남음) */
   var col=S.teams[M.team].color,o='';
   M.ids.forEach(function(id,k){var n=NODES[id];if(!n)return;
-    o+='<g class="stepn'+(k===M.ids.length-1&&S.phase==='moving'?' new':'')+'" transform="translate('+n.x+','+(n.y+30)+')"><circle r="13" fill="#fff" stroke="'+col+'" stroke-width="3"/><text y="5" text-anchor="middle" fill="'+col+'" style="font-family:var(--display);font-size:15px">'+(k+1)+'</text></g>'});
+    o+='<g class="stepn'+(k===M.ids.length-1&&S.phase==='moving'?' new':'')+'" transform="translate('+n.x+','+(n.y+40)+')"><circle r="13" fill="#fff" stroke="'+col+'" stroke-width="3"/><text y="5" text-anchor="middle" fill="'+col+'" style="font-family:var(--display);font-size:15px">'+(k+1)+'</text></g>'});
   return o;
 }
 function tokensSVG(){
