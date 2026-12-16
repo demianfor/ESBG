@@ -189,6 +189,27 @@ p{margin:0}
 .opt .who{position:absolute;right:10px;bottom:8px;display:flex;gap:4px;font-family:var(--body)}
 .opt .who i{width:22px;height:22px;border-radius:6px;display:grid;place-items:center;color:#fff;font-style:normal;font-size:.75rem;font-weight:700}
 .timer{display:flex;align-items:center;gap:12px}
+.ov.qov:not(.rv) .qhead,.ov.qov:not(.rv) .speedban{margin-right:150px}
+.ov.speed:not(.rv){box-shadow:inset 0 0 0 6px #FF9F1C}
+.tcorner{position:absolute;top:18px;right:22px;z-index:3}
+.tring{--p:100;--c:var(--good);width:128px;height:128px;flex:none;border-radius:50%;background:conic-gradient(var(--c) calc(var(--p)*1%),#E3E9ED 0);display:grid;place-items:center;align-content:center;position:relative}
+.tring::before{content:'';position:absolute;inset:11px;border-radius:50%;background:#fff;box-shadow:inset 0 0 0 1px var(--line)}
+.tring b,.tring small{position:relative;line-height:1.05;text-align:center}.tring b{font-family:var(--display);font-weight:400;font-size:3.4rem;color:var(--c)}.tring small{font-size:.8rem;font-weight:700;color:var(--muted)}
+.tring.mid{--c:#E8810F}.tring.low{--c:#D63A2F;animation:tpulse .5s ease-in-out infinite alternate}
+@keyframes tpulse{from{transform:scale(1)}to{transform:scale(1.08)}}
+.tbar2{flex:1;height:18px;border-radius:999px;background:#E3E9ED;overflow:hidden}.tbar2>div{height:100%;border-radius:999px;background:var(--good);transition:width .25s linear,background .25s}
+.tbar2.mid>div{background:#E8810F}.tbar2.low>div{background:#D63A2F}
+.timer3{display:flex;align-items:center;gap:14px}
+.ttimer{display:flex;align-items:center;gap:14px}.ttimer .tring{width:96px;height:96px}.ttimer .tring b{font-size:2.5rem}.ttimer .tring::before{inset:9px}.ttimer .tring small{font-size:.7rem}
+.speedban{display:flex;align-items:center;gap:10px 18px;flex-wrap:wrap;background:linear-gradient(95deg,#FFB703,#FB8500);color:#fff;border-radius:18px;padding:12px 22px;box-shadow:0 8px 22px rgba(251,133,0,.35),inset 0 -4px 0 rgba(0,0,0,.08)}
+.speedban>b{font-family:var(--display);font-weight:400;font-size:2.6rem;line-height:1;text-shadow:0 3px 0 rgba(0,0,0,.18)}
+.speedban .sb-t{font-weight:800;font-size:1.25rem}
+.speedban .ladder{display:flex;gap:6px;align-items:center;flex-wrap:wrap}.speedban .ladder i{font-style:normal;background:#fff;color:#A64B00;border-radius:10px;padding:4px 10px;font-weight:700;font-size:1rem}.speedban .ladder i b{font-size:1.25rem}.speedban .ladder small{font-weight:700;opacity:.9}
+.speedban em{font-style:normal;font-weight:800;background:rgba(255,255,255,.25);border-radius:999px;padding:4px 12px}
+.speedban.t{padding:10px 16px}.speedban.t>b{font-size:2rem}.speedban.t .sb-t{font-size:1.05rem}
+.speedban.fresh{animation:sbin .7s cubic-bezier(.2,.9,.3,1.4) both}
+@keyframes sbin{0%{transform:scale(.6) rotate(-3deg);opacity:0}60%{transform:scale(1.06) rotate(1deg);opacity:1}100%{transform:none}}
+
 .timer .track{flex:1;height:14px;border-radius:999px;background:var(--wash);overflow:hidden}
 .timer .fill{height:100%;background:var(--sea);border-radius:999px;transition:width .25s linear}
 .timer .fill.low{background:var(--bad)}
@@ -2859,15 +2880,16 @@ function questionOverlay(){
     if(!rv)opts='<div class="shortbox">'+(q.art?'✍️ 아이패드에 제목과 가수를 직접 써요<small>제목'+(q.speed?'은 먼저 맞힐수록 높은 점수':' 정답')+' · 가수를 맞히면 +'+W(ART_PTS)+' · 띄어쓰기·대소문자는 상관없어요</small>':'✍️ 아이패드에 정답을 직접 써요'+(q.speed?' · 먼저 맞힐수록 높은 점수!':'')+'<small>띄어쓰기·대소문자는 상관없어요</small>')+'</div>';
     else if(q.art)opts='<div class="shortans"><span>제목</span><b>'+esc(q.ansText)+'</b><span>가수</span><b>'+esc(q.art.text)+'</b></div><div class="shortrows">'+S.teams.map(function(t,i){var r=q.results[i],a=q.answers[i],aa=q.artAns[i],sub=a!=null;
       function cell(txt,ok,fl,key){return '<span class="scell '+(ok?'ok':'no')+'"><span class="sa">'+(!sub?'<i>시간 초과</i>':txt?esc(txt):'<i>(빈칸)</i>')+'</span><span class="sv">'+(ok?'○':'×')+(fl?'<small> 선생님</small>':'')+'</span>'+(sub?'<button class="btn ghost sflip" data-'+key+'="'+i+'">'+(ok?'×로':'○로')+'</button>':'')+'</span>'}
-      return '<div class="srow art"><span class="tc" style="background:'+t.color+'"></span><b class="nm">'+esc(t.name)+'</b>'+cell(a,r.ok,q.flip&&q.flip[i],'flip')+cell(aa,r.art,q.aflip&&q.aflip[i],'flipa')+'<span class="sp">'+(r.pts?'+'+W(r.pts)+(r.rank?' · '+r.rank+'등':''):'')+'</span></div>'}).join('')+'</div>';
+      return '<div class="srow art"><span class="tc" style="background:'+t.color+'"></span><b class="nm">'+esc(t.name)+'</b>'+cell(a,r.ok,q.flip&&q.flip[i],'flip')+cell(aa,r.art,q.aflip&&q.aflip[i],'flipa')+'<span class="sp">'+(r.pts?'+'+W(r.pts)+(r.rank?' · '+r.rank+'번째로 맞힘':''):'')+'</span></div>'}).join('')+'</div>';
     else opts='<div class="shortans"><span>정답</span><b>'+esc(q.ansText)+'</b></div><div class="shortrows">'+S.teams.map(function(t,i){if(q.solo&&i!==q.landing)return '';var r=q.results[i],a=q.answers[i];
-      return '<div class="srow '+(r.ok?'ok':'no')+'"><span class="tc" style="background:'+t.color+'"></span><b class="nm">'+esc(t.name)+'</b><span class="sa">'+(a==null?'<i>시간 초과</i>':esc(a))+'</span><span class="sv">'+(r.ok?'○':'×')+(q.flip&&q.flip[i]?' <small>선생님 판정</small>':'')+'</span><span class="sp">'+(r.pts?'+'+W(r.pts)+(r.rank?' · '+r.rank+'등':''):'')+'</span>'+(a!=null?'<button class="btn ghost sflip" data-flip="'+i+'">'+(r.ok?'×로 바꾸기':'○로 바꾸기')+'</button>':'<span></span>')+'</div>'}).join('')+'</div>';
+      return '<div class="srow '+(r.ok?'ok':'no')+'"><span class="tc" style="background:'+t.color+'"></span><b class="nm">'+esc(t.name)+'</b><span class="sa">'+(a==null?'<i>시간 초과</i>':esc(a))+'</span><span class="sv">'+(r.ok?'○':'×')+(q.flip&&q.flip[i]?' <small>선생님 판정</small>':'')+'</span><span class="sp">'+(r.pts?'+'+W(r.pts)+(r.rank?' · '+r.rank+'번째로 맞힘':''):'')+'</span>'+(a!=null?'<button class="btn ghost sflip" data-flip="'+i+'">'+(r.ok?'×로 바꾸기':'○로 바꾸기')+'</button>':'<span></span>')+'</div>'}).join('')+'</div>';
   }
   var left=q.waitPlay?q.total:Math.max(0,(q.ends-Date.now())/1000),pct=rv?0:Math.max(0,Math.min(100,left/q.total*100));
-  var timer=rv?'':'<div class="timer"><div class="track"><div class="fill'+(left<=5?' low':'')+'" id="tfill" style="width:'+pct+'%"></div></div><b class="num" id="tnum">'+Math.ceil(left)+'초</b><button class="linkbtn" id="b-plus15" title="제한 시간 15초 늘리기">+15초</button></div>';
+  var timer=rv?'':'<div class="timer3">'+barHTML(left,q.total,'t',q.waitPlay)+'<button class="linkbtn" id="b-plus15" title="제한 시간 15초 늘리기">+15초</button></div>';
+  var corner=rv?'':'<div class="tcorner">'+ringHTML(left,q.total,'t',q.waitPlay)+'</div>';
   var line=q.short&&rv?'':'<div class="teamline">'+S.teams.map(function(t,i){
      if(q.solo&&i!==q.landing)return '';
-     if(rv){var r=q.results[i];return '<span class="tchip '+(r.ok?'ok':'no')+'"><span class="tc" style="background:'+t.color+'"></span>'+esc(t.name)+' <span class="r">'+(r.ok?'+'+W(r.pts)+(r.rank?' · '+r.rank+'등':'')+(r.major?' ★':''):(r.pts?'보험 +'+W(r.pts):'오답'))+(r.promo?' · '+esc(TH.promo)+'! '+esc(TH.pay)+' +'+W(PROMO):'')+'</span></span>'}
+     if(rv){var r=q.results[i];return '<span class="tchip '+(r.ok?'ok':'no')+'"><span class="tc" style="background:'+t.color+'"></span>'+esc(t.name)+' <span class="r">'+(r.ok?'+'+W(r.pts)+(r.rank?' · '+r.rank+'번째로 맞힘':'')+(r.major?' ★':''):(r.pts?'보험 +'+W(r.pts):'오답'))+(r.promo?' · '+esc(TH.promo)+'! '+esc(TH.pay)+' +'+W(PROMO):'')+'</span></span>'}
      return '<span class="tchip'+(q.answers[i]!=null?' done':'')+'"><span class="tc" style="background:'+t.color+'"></span>'+esc(t.name)+' <span class="r" style="color:'+(q.answers[i]!=null?'var(--good)':'var(--muted)')+'">'+(q.answers[i]!=null?'제출':'…')+'</span></span>'}).join('')+'</div>';
   var man='';
   if(!rv){
@@ -2875,14 +2897,24 @@ function questionOverlay(){
     if(B.manual&&q.short)man+='<div class="manual">'+S.teams.map(function(t,i){return '<div class="mrow"><span class="nm"><span class="tc" style="background:'+t.color+'"></span>'+esc(t.name)+'</span>'+(q.solo&&i!==q.landing?'':(q.answers[i]!=null?'<b>'+esc(q.answers[i])+(q.art?' / '+esc(q.artAns[i]||''):'')+'</b> ':'')+('<input class="minp" data-mtxt="'+i+'" maxlength="40" placeholder="'+(q.art?'제목':'팀이 말한 답')+'">'+(q.art?'<input class="minp" data-matxt="'+i+'" maxlength="40" placeholder="가수">':'')+'<button class="mbtn" data-mshort="'+i+'">입력</button>'))+'</div>'}).join('')+'</div>';
     else if(B.manual)man+='<div class="manual">'+S.teams.map(function(t,i){if(q.solo&&i!==q.landing)return '';return '<div class="mrow"><span class="nm"><span class="tc" style="background:'+t.color+'"></span>'+esc(t.name)+'</span>'+q.opts.map(function(o,k){return '<button class="mbtn'+(q.answers[i]===k?' sel':'')+'" data-mans="'+i+':'+k+'"'+'>'+(q.t==='OX'?o:NUMS[k])+'</button>'}).join('')+'</div>'}).join('')+'</div>';
   }
-  return '<div class="ov">'+(q.redrawBy&&!rv?'<div class="redraw" style="margin-bottom:8px">🔄 '+esc(q.redrawBy)+' 카드! 새 문제가 나왔어요. 시간도 다시 시작해요.</div>':'')+'<div class="qhead"><span class="tag" style="background:'+tagColor(q)+'">'+esc(q.tag)+'</span><span class="diff d-'+q.d+'">'+(q.speed?'⚡ 빨리 맞힌 순 '+SPEED_PTS.join('/')+' · 칸 주인 +'+SPEED_HOST+(q.art?' · 가수 +'+ART_PTS:''):q.art?'놀이 · '+W(landPts(q))+' · 가수 +'+ART_PTS:(q.kind==='P'?'놀이':q.d)+' · '+W(q.solo?SOLO_PTS:landPts(q)))+'</span><span class="chip"><span class="tc" style="background:'+land.color+'"></span>'+esc(land.name)+(q.solo?'만 풀어요':'의 칸')+'</span>'+(q.solo?'':majorHTML(q))+(q.dbl?'<span class="flag">상금 2배</span>':'')+(q.ins?'<span class="flag">보험</span>':'')+'</div>'+
+  return '<div class="ov qov'+(q.speed?' speed':'')+(rv?' rv':'')+'">'+corner+(q.redrawBy&&!rv?'<div class="redraw" style="margin-bottom:8px">🔄 '+esc(q.redrawBy)+' 카드! 새 문제가 나왔어요. 시간도 다시 시작해요.</div>':'')+'<div class="qhead"><span class="tag" style="background:'+tagColor(q)+'">'+esc(q.tag)+'</span>'+(q.speed?'':'<span class="diff d-'+q.d+'">'+(q.art?'놀이 · '+W(landPts(q))+' · 가수 +'+ART_PTS:(q.kind==='P'?'놀이 · 함께 풀기':q.d)+' · '+W(q.solo?SOLO_PTS:landPts(q)))+'</span>')+'<span class="chip"><span class="tc" style="background:'+land.color+'"></span>'+esc(land.name)+(q.solo?'만 풀어요':'의 칸')+'</span>'+(q.solo?'':majorHTML(q))+(q.dbl?'<span class="flag">상금 2배</span>':'')+(q.ins?'<span class="flag">보험</span>':'')+'</div>'+(q.speed&&!rv?speedBan(q,false):'')+
     '<div class="qtext">'+qTextHTML(q.text)+'</div>'+(q.img?'<img class="qimg" src="'+esc(q.img)+'" alt="문제 사진">':'')+(q.yt&&!rv?musicPanel(q):'')+
     (!rv&&q.short&&q.hint?(q.hintOn?'<div class="qhint">💡 힌트 <b>'+esc(q.hint)+'</b></div>':'<div class="qhint wait">💡 '+HINT_AT+'초가 지나면 힌트가 나와요</div>'):'')+
     (!rv&&q.allIn?'<div class="allin">✅ 모두 답을 냈어요! 곧 정답 공개 — 그 전까지는 답을 바꿀 수 있어요</div>':'')+(q.yt&&rv?'<div id="ytslot" class="ytslot"></div><div class="musbtns" style="justify-content:center"><button class="btn big" data-yt="play"'+(B.ytReady?'':' disabled')+'>'+(B.ytPlaying?'⏸ 멈추기':'▶ 이어서 더 듣기')+'</button><button class="btn big ghost" data-yt="restart"'+(B.ytReady?'':' disabled')+'>⟲ 처음부터</button></div>':'')+opts+timer+(rv?'<div class="exp"><b>해설</b> '+esc(q.exp)+'</div>':'')+line+man+'</div>';
 }
+/* 남은 시간: 큰 원형 숫자(초록 → 주황 → 빨강, 5초 남으면 깜빡) + 굵은 막대 */
+function tmClass(left,total){return left<=5?'low':left<=Math.max(10,total*0.4)?'mid':''}
+function ringHTML(left,total,idp,wait){var p=wait?100:Math.max(0,Math.min(100,left/total*100));
+  return '<div class="tring '+(wait?'':tmClass(left,total))+'" id="'+idp+'ring" style="--p:'+p+'"><b id="'+idp+'num">'+(wait?'🎵':Math.ceil(left))+'</b><small id="'+idp+'unit">'+(wait?'노래 대기':'초 남음')+'</small></div>'}
+function barHTML(left,total,idp,wait){var p=wait?100:Math.max(0,Math.min(100,left/total*100));return '<div class="tbar2 '+(wait?'':tmClass(left,total))+'" id="'+idp+'bar"><div id="'+idp+'fill" style="width:'+p+'%"></div></div>'}
+function timerSet(idp,left,total){var r=$('#'+idp+'ring'),b=$('#'+idp+'bar'),p=Math.max(0,Math.min(100,left/total*100)),c=tmClass(left,total);
+  if(r){r.className='tring '+c;r.style.setProperty('--p',p);var n=$('#'+idp+'num');if(n)n.textContent=Math.ceil(left);var u=$('#'+idp+'unit');if(u)u.textContent='초 남음'}
+  if(b){b.className='tbar2 '+c;var f=$('#'+idp+'fill');if(f)f.style.width=p+'%'}}
+function speedBan(q,team,mine){var n=(team?T.S:S).teams.length,L=SPEED_PTS.slice(0,Math.max(1,n));
+  return '<div class="speedban'+(team?' t':'')+(q.t0&&Date.now()-q.t0<1500?' fresh':'')+'"><b>⚡ 선착순!</b><span class="sb-t">먼저 맞힐수록 더 많이 받아요</span>'+
+    '<span class="ladder">'+L.map(function(v,i){return '<i>'+(i+1)+'등 <b>'+v+'</b></i>'}).join('')+'<small>만원</small></span><em>'+(team&&mine?'우리 칸이라 +'+SPEED_HOST+' 더!':'칸 주인 +'+SPEED_HOST)+(q.art?' · 가수 +'+ART_PTS:'')+'</em></div>'}
 function updateTimer(){
-  var f=$('#tfill'),n=$('#tnum');if(!f||!S.q||S.q.waitPlay)return;
-  var left=Math.max(0,(S.q.ends-Date.now())/1000);f.style.width=Math.max(0,Math.min(100,left/S.q.total*100))+'%';f.classList.toggle('low',left<=5);n.textContent=Math.ceil(left)+'초';
+  if(!S.q||S.q.waitPlay)return;var left=Math.max(0,(S.q.ends-Date.now())/1000);timerSet('t',left,S.q.total);
 }
 function infoHTML(ev){return ev&&ev.info?'<div class="info"><b>'+esc(ev.info.h)+'</b>'+esc(ev.info.p)+'</div>':''}
 function notesHTML(ev){var a=(ev.notes||[]).slice();if(ev.note)a.push(ev.note);return a.length?'<div class="notes">'+a.map(function(x){return '<p>'+esc(x)+'</p>'}).join('')+'</div>':''}
@@ -3018,9 +3050,8 @@ function teamTick(){
   var xl=$('#txleft');if(xl&&T.S&&T.S.exam)xl.textContent=teamTimerLeft(T.S.exam.endsAt);
   if(location.hash!=='#team')return;
   if(T.S&&T.S.phase==='question'&&T.S.q&&T.me!=null&&T.S.teams[T.me]){var me=T.S.teams[T.me],ck=(me.hand||[]).map(function(id){return canUse(T.S,T.me,id)?1:0}).join('');if(ck!==T.canKey){T.canKey=ck;renderTeam(true)}}
-  var f=$('#ttfill'),n=$('#ttnum');if(!f||!T.S||!T.S.q)return;
-  if(T.S.q.waitPlay){f.style.width='100%';n.textContent='노래 대기';return}
-  var left=Math.max(0,(T.qEnds-Date.now())/1000);f.style.width=Math.min(100,left/T.S.q.total*100)+'%';f.classList.toggle('low',left<=5);n.textContent=Math.ceil(left)+'초';
+  if(!$('#ttring')||!T.S||!T.S.q||T.S.q.waitPlay)return;
+  var left=Math.max(0,(T.qEnds-Date.now())/1000);timerSet('tt',left,T.S.q.total);
 }
 function renderTeam(force){
   if(location.hash!=='#team')return;
@@ -3124,7 +3155,7 @@ function teamQuestion(s,me){
   var rb=q.redrawBy?'<div class="redraw">🔄 '+esc(q.redrawBy)+' 카드를 써서 새 문제가 나왔어요! 시간도 다시 시작해요.</div>':'';
   var left=Math.max(0,(T.qEnds-Date.now())/1000);
   if(q.yt)rb+='<div class="musteam"><div class="eq on">'+[1,2,3,4,5,6,7].map(function(){return '<i></i>'}).join('')+'</div><b>🎵 칠판에서 나오는 노래를 잘 들어 보세요!</b></div>';
-  else if(q.speed)rb+='<div class="speedteam">⚡ 빨리 맞히기! 먼저 맞힌 팀일수록 더 많이 받아요</div>';
+  if(q.speed)rb+=speedBan(q,true,mine);
   return rb+'<div style="display:flex;gap:8px;flex-wrap:wrap"><span class="tag" style="background:'+tagColor(q)+'">'+esc(q.tag)+'</span><span class="diff d-'+q.d+'">'+(q.speed?'빨리 맞힐수록 높은 점수! 1등 +'+W(SPEED_PTS[0]+(mine?SPEED_HOST:0))+(mine?' (우리 칸 +'+W(SPEED_HOST)+' 포함)':''):q.solo?'깜짝 퀴즈! 맞히면 +'+W(SOLO_PTS):mine?'우리 팀 칸! 맞히면 +'+W(landPts(q)*(q.dbl?2:1)):'함께 풀기 · 맞히면 +'+W(OTHER_PTS))+(q.stop&&mine?' · 맞히면 '+esc(TH.promo)+'!':'')+'</span>'+(mine&&q.ins?'<span class="flag">보험</span>':'')+(q.majors&&me.job&&q.majors.indexOf(me.job)>=0?'<span class="major">★ 우리 전공! ×1.5</span>':'')+'</div>'+
     '<div class="tq">'+qTextHTML(q.text)+'</div>'+(q.img?'<img class="tqimg" src="'+esc(q.img)+'" alt="문제 사진">':'')+
     (q.short&&q.hasHint?(q.hint?'<div class="qhint">💡 힌트 <b>'+esc(q.hint)+'</b></div>':'<div class="qhint wait">💡 '+HINT_AT+'초가 지나면 힌트가 나와요</div>'):'')+
@@ -3133,7 +3164,7 @@ function teamQuestion(s,me){
       '<button class="btn big" type="submit"'+(done?' disabled':'')+'>'+(T.sel!=null||q.answered[T.me]?'고쳐서 다시 보내기':'보내기')+'</button></form>'+
       (T.sel!=null||q.answered[T.me]?'<p class="tsent">보낸 답: <b>'+esc(T.sel!=null?T.sel:'(보냄)')+'</b> · 시간 안에는 고쳐서 다시 보낼 수 있어요</p>':''):
     '<div class="topts'+(q.t==='OX'?' ox':'')+(done?' locked':'')+'">'+q.opts.map(function(o,i){if(hid.indexOf(i)>=0)return '<button class="topt" disabled style="opacity:.25;text-decoration:line-through">'+'<span class="n">'+NUMS[i]+'</span><span>'+esc(o)+'</span></button>';return '<button class="topt'+(T.sel===i?' sel':'')+'" data-ans="'+i+'"'+(done?' disabled':'')+'>'+(q.t==='OX'?esc(o):'<span class="n">'+NUMS[i]+'</span><span>'+esc(o)+'</span>')+'</button>'}).join('')+'</div>')+
-    '<div class="timer"><div class="track"><div class="fill" id="ttfill" style="width:'+Math.min(100,left/q.total*100)+'%"></div></div><b class="num" id="ttnum">'+Math.ceil(left)+'초</b></div>'+
+    '<div class="ttimer">'+ringHTML(left,q.total,'tt',q.waitPlay)+barHTML(left,q.total,'tt',q.waitPlay)+'</div>'+
     (done||(!q.short&&(T.sel!=null||q.answered[T.me]))?'<p style="text-align:center;font-weight:700">'+(q.waitPlay?(q.short?'🎵 노래가 나오면 바로 제목을 써요! 먼저 맞힐수록 점수가 높아요.':'🎵 노래가 나오면 바로 답을 골라요! 먼저 맞힐수록 점수가 높아요.'):'답을 보냈어요. 시간 안에는 다른 답으로 바꿀 수 있어요.')+'</p>':'')+
     (q.allIn?'<p class="tsent" style="color:#1F8455">✅ 모든 팀이 답을 냈어요. 곧 정답 공개!</p>':'');
 }
@@ -3159,7 +3190,7 @@ function teamReveal(s,me){
   var q=s.q;if(!q||!q.results)return '';
   var r=q.results[T.me]||{ok:false,pts:0};var mine=q.answers?q.answers[T.me]:null;
   var head=r.ok===null?'<div class="verdict ok" style="background:var(--paper);color:var(--ink)"><b>깜짝 퀴즈 결과</b><span style="font-weight:700">'+esc(s.teams[q.landing].name)+(q.results[q.landing].ok?' 정답! +'+W(SOLO_PTS):' 아쉽게 오답')+'</span></div>':
-    '<div class="verdict '+(r.ok?'ok':'no')+'"><b>'+(r.ok?'정답!':(mine==null?'시간 초과':'아쉬워요'))+'</b><span style="font-weight:700;font-size:1.2rem">'+(r.pts?'+'+W(r.pts)+(r.rank?' ('+r.rank+'등으로 맞힘)':'')+(r.ins?' (보험)':''):'변화 없음')+(r.promo?'<br>'+esc(TH.promo)+'! '+esc(TH.pay)+' +'+W(PROMO):'')+'</span></div>';
+    '<div class="verdict '+(r.ok?'ok':'no')+'"><b>'+(r.ok?'정답!':(mine==null?'시간 초과':'아쉬워요'))+'</b><span style="font-weight:700;font-size:1.2rem">'+(r.pts?'+'+W(r.pts)+(r.rank?' ('+r.rank+'번째로 맞힘)':'')+(r.ins?' (보험)':''):'변화 없음')+(r.promo?'<br>'+esc(TH.promo)+'! '+esc(TH.pay)+' +'+W(PROMO):'')+'</span></div>';
   if(q.short&&q.artText!=null){var aa=q.artAns?q.artAns[T.me]:null;
     var h2='<div class="verdict '+(r.ok||r.art?'ok':'no')+'"><b>'+(r.ok&&r.art?'둘 다 정답!':r.ok?'제목 정답!':r.art?'가수 정답!':(mine==null?'시간 초과':'아쉬워요'))+'</b><span style="font-weight:700;font-size:1.2rem">'+(r.pts?'+'+W(r.pts)+(r.rank?' (제목 '+r.rank+'등)':''):'변화 없음')+'</span></div>';
     return h2+'<div class="tq" style="font-size:1.15rem">'+qTextHTML(q.text)+'</div>'+
