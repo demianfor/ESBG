@@ -126,6 +126,8 @@ p{margin:0}
 .tile-kind{font-family:var(--body);font-weight:600;font-size:11px;letter-spacing:.06em}
 .lane-label{font-family:var(--display);font-size:22px;paint-order:stroke;stroke:rgba(255,255,255,.9);stroke-width:5px;stroke-linejoin:round}
 .rl{paint-order:stroke;stroke:rgba(255,255,255,.92);stroke-width:4px;stroke-linejoin:round}
+.simctl{display:inline-flex;align-items:center;gap:4px;background:#EDE7FB;color:#4C1D95;font-weight:700;border-radius:999px;padding:4px 6px 4px 12px}
+.simctl button{border:0;border-radius:999px;padding:5px 10px;font:inherit;font-weight:700;background:#fff;color:#4C1D95;cursor:pointer}.simctl button.sel{background:#4C1D95;color:#fff}
 .tok{transition:transform .28s ease}
 .tok.cur .ring{stroke:var(--ink);stroke-width:4}
 @media (prefers-reduced-motion:no-preference){ .tok.cur{animation:bob 1.1s ease-in-out infinite} }
@@ -1546,7 +1548,7 @@ function startBoard(){
   };
 }
 function resumeSaved(){
-  S=B.saved;B.saved=null;B.busy=false;
+  S=B.saved;B.saved=null;B.busy=false;if(S.sim)setTimeout(simStart,500);
   B.mounted=null;rejoin();
   if(S.phase==='rolling'){S.phase='turn';S.dice=null}
   if(S.phase==='exam'){S.exam.done=false;examFinish()}
@@ -1673,6 +1675,39 @@ function sfxWatch(){
     if(/d$/.test(N.lo)&&!/d$/.test(P.lo)){if(Lo.winner>=0){SFX.fanfare();confetti(120)}else SFX.bad()}}
   if(N.dump!==P.dump){if(N.dump==='s')SFX.spin(1.3,true);else if(N.dump==='d')SFX.lose()}
   if(N.phase==='end'&&P.phase!=='end'){SFX.fanfare();confetti(160)}
+}
+/* ===== 자동 진행(미리 보기): 칠판이 팀 대신 룰렛·갈림길·답·로또를 골라 저절로 진행 ===== */
+function simStart(){clearInterval(B.simTimer);B.simKey='';B.simNext=0;B.simTimer=setInterval(function(){try{simTick()}catch(e){}},250)}
+function simHold(key,ms){if(B.simKey!==key){B.simKey=key;B.simNext=Date.now()+ms/((S.sim&&S.sim.speed)||1);return true}return Date.now()<B.simNext}
+function simTick(){
+  if(!S||!S.sim||location.hash!=='#board'){clearInterval(B.simTimer);return}
+  if(S.sim.paused||B.busy)return;
+  var ph=S.phase,k=ph+'|'+S.turnId+'|'+S.cur;
+  if(ph==='end'){clearInterval(B.simTimer);return}
+  if(ph==='job'){if(simHold(k,1500))return;return fillJobsAndBegin()}
+  if(ph==='exam'){if(simHold(k,2500))return;var X=S.exam;if(!X)return;
+    S.teams.forEach(function(_,t){var L=X.ans[t];for(var j=0;j<3;j++){if(L[j]==null){var q=X.qs[t][j];examAnswer(t,j,Math.random()<0.6?q.correct:Math.floor(Math.random()*q.opts.length));break}}});B.simKey='';return}
+  if(ph==='examres'){if(simHold(k,3000))return;return primaryAction()}
+  if(ph==='turn'){if(simHold(k,1200))return;return roll()}
+  if(ph==='fork'&&S.fork){if(simHold(k+'f',1800))return;return chooseFork(Math.random()<0.5?0:1)}
+  if(ph==='question'&&S.q){var q=S.q;k+='|'+q.id;
+    if(q.waitPlay){q.waitPlay=false;q.ends=Date.now()+q.total*1000;q.t0=Date.now();commit()}
+    if(simHold(k,2500))return;
+    var who=S.teams.map(function(_,i){return i}).filter(function(i){return q.answers[i]==null&&(!q.solo||i===q.landing)});
+    if(who.length){var i=who[Math.floor(Math.random()*who.length)],ok=Math.random()<0.55;
+      if(q.short)answer(i,ok?q.ansText:'모르겠어요');else answer(i,ok?q.correct:Math.floor(Math.random()*q.opts.length));
+      B.simKey=k;B.simNext=Date.now()+700/S.sim.speed;return}
+    if(simHold(k+'|all',1800))return;return reveal()}
+  if(ph==='reveal'){if(simHold(k+'|r'+(S.q?S.q.id:''),3200))return;return primaryAction()}
+  if(ph==='event'){if(simHold(k+'|e'+(S.ev?S.ev.text:''),2600))return;return primaryAction()}
+  if(ph==='defend'&&S.defend){if(simHold(k+'d',1500))return;return defendChoose(S.defend.h.victim,'none',S.defend.id)}
+  if(ph==='discard'&&S.discard){if(simHold(k+'x',1500))return;return discardChoose(S.discard.team,'new',S.discard.id)}
+  if(ph==='lotto'&&S.lotto){var Lo=S.lotto;
+    if(Lo.v==null){if(simHold(k+'l',2000))return;var need=S.teams.map(function(_,t){return t}).filter(function(t){return Lo.picks[t].length<lottoMax(t)});
+      if(need.length){var t=need[0],free=[];for(var n=1;n<=Lo.n;n++)if(lottoTaken(n)<0)free.push(n);if(free.length)lottoPick(t,pick(free));B.simKey=k+'l';B.simNext=Date.now()+600/S.sim.speed;return}
+      return lottoDraw()}
+    if(Lo.drawn){if(simHold(k+'ld',3500))return;return primaryAction()}return}
+  if(ph==='more'){if(simHold(k+'m',2500))return;return chooseMore(0)}
 }
 /* --- 팀 기기에서 온 행동 --- */
 function onAct(t,a){
@@ -1821,7 +1856,7 @@ function resolveTile(){
 }
 /* 놀이 문제: 켜 둔 종류 중 가장 덜 나온 종류에서 뽑음(다 쓴 종류는 건너뜀) */
 function playPool(tile){
-  var off=S.playOff||{};var all=BANK.p.filter(function(q){return !off[catOf(q)]});if(!all.length)all=BANK.p.slice();
+  var off=S.playOff||{};var all=BANK.p.filter(function(q){return !off[catOf(q)]&&!(S.sim&&q.yt)});if(!all.length)all=BANK.p.slice();
   if(tile.solo){var ns=all.filter(function(q){return q.c==='넌센스'});if(!ns.length)ns=all.filter(function(q){return !q.yt&&!isSpeed(q)});return ns.length?ns:all}
   var cats={};all.forEach(function(q){var c=catOf(q);(cats[c]=cats[c]||[]).push(q)});
   var fresh=Object.keys(cats).filter(function(c){return cats[c].some(function(q){return !S.used[q.id]})});
@@ -1962,7 +1997,7 @@ function aheadOf(ti){var me=progress(S.teams[ti]),best=-1;S.teams.forEach(functi
 /* 판이 바뀌어도 문제가 덜 겹치게: 이 칠판에서 나온 횟수를 기억해 두고, 가장 적게 나온 문제부터 고름 */
 var SEEN=(function(){try{return JSON.parse(localStorage.getItem('sg-seen')||'{}')||{}}catch(e){return {}}})();
 function seenN(id){return SEEN[id]||0}
-function markSeen(id){SEEN[id]=(SEEN[id]||0)+1;try{localStorage.setItem('sg-seen',JSON.stringify(SEEN))}catch(e){}}
+function markSeen(id){if(S&&S.sim)return;SEEN[id]=(SEEN[id]||0)+1;try{localStorage.setItem('sg-seen',JSON.stringify(SEEN))}catch(e){}}
 function pickFresh(arr){var m=Infinity;arr.forEach(function(q){m=Math.min(m,seenN(q.id))});var a=arr.filter(function(q){return seenN(q.id)===m});return pick(a.length?a:arr)}
 /* 인생 이벤트: 로또·노벨상이 아직 안 나왔으면 이벤트 칸에 설 때마다 확률이 올라감(35% → 65% → 100%).
    둘 다 나온 뒤에는 원래 확률(각 1/17). 나머지 이벤트는 한 바퀴 다 나오기 전에는 겹치지 않음 */
@@ -2219,7 +2254,7 @@ function moreOverlay(){
     '<button class="btn ghost" data-more="0" style="margin-top:6px">여기서 끝내고 최종 순위 보기</button></div>';
 }
 function endGame(){clearInterval(B.timer);
-  try{if(S.startedAt){var mins=(Date.now()-S.startedAt)/60000,turns=S.teams.length*Math.min(S.round,S.maxRounds);
+  try{if(S.startedAt&&!S.sim){var mins=(Date.now()-S.startedAt)/60000,turns=S.teams.length*Math.min(S.round,S.maxRounds);
     if(mins>=5&&turns>0){var m=mins/turns,old=paceNow();store.set('sg-pace',{m:old?(old.m+m)/2:m,n:(old?old.n:0)+1,last:Math.round(mins)})}}}catch(e){}
   S.round=Math.min(S.round,S.maxRounds);S.phase='end';S.q=null;S.dice=null;S.ev=null;commit()}
 
@@ -2248,6 +2283,7 @@ function barInner(){
   return '<span class="logo">'+esc(TH.titleA)+' <span>'+esc(TH.titleB)+'</span></span><span class="chip">'+r+'</span><span class="sp"></span>'+
     '<span class="chip"><span class="dot'+(B.conn==='on'?' on':'')+'"></span>'+connText()+'</span>'+
     '<span class="codebox"><small>참가 코드</small><b class="num">'+S.code+'</b></span>'+
+    (S.sim&&S.phase!=='lobby'?'<span class="simctl">🤖 자동 진행 '+[1,2,4].map(function(n){return '<button data-simsp="'+n+'" class="'+(S.sim.speed===n?'sel':'')+'">'+n+'배</button>'}).join('')+'<button id="b-simp">'+(S.sim.paused?'▶ 계속':'⏸ 멈춤')+'</button></span>':'')+
     '<button class="btn ghost" id="b-sfx" title="효과음 켜기/끄기">'+(SFX.on?'🔊 소리':'🔇 소리 끔')+'</button>'+
     '<button class="btn ghost" id="b-full">전체 화면</button>'+
     (S.phase!=='lobby'?(B.confirmEnd?'<button class="btn warn" id="b-end2">'+(S.phase==='end'?'새 게임 만들기':'정말 끝내기')+'</button><button class="btn ghost" id="b-endc">취소</button>':'<button class="btn ghost" id="b-end">'+(S.phase==='end'?'새 게임':'게임 끝내기')+'</button>'):'');
@@ -2279,6 +2315,9 @@ function bindBar(){
     else if(b.dataset.bdef){if(S.defend)defendChoose(S.defend.h.victim,b.dataset.bdef,S.defend.id)}
     else if(b.dataset.bdis!=null){if(S.discard)discardChoose(S.discard.team,b.dataset.bdis,S.discard.id)}
     else if(id==='b-start'){readNames();startGame()}
+    else if(id==='b-sim'){readNames();startGame();S.sim={speed:1,paused:false};SFX.ac();commit();simStart()}
+    else if(b.dataset.simsp){if(S&&S.sim){S.sim.speed=+b.dataset.simsp;commit()}}
+    else if(id==='b-simp'){if(S&&S.sim){S.sim.paused=!S.sim.paused;commit()}}
     else if(id==='b-resume'){resumeSaved()}
     else if(id==='b-discard'){var dd=getDB();if(dd&&B.saved)dd.ref('games/'+B.saved.code).remove().catch(function(){});B.saved=null;store.set('sg-board',S);updateLobby(true)}
     else if(b.dataset.tc){S.teamCount=Math.min(4,+b.dataset.tc);readNames();B.mounted=null;commit()}
@@ -2811,7 +2850,7 @@ function mountLobby(){
    '<div class="field"><span>놀이 문제 종류 (눌러서 빼기·넣기)</span><div class="pcats" id="l-pc"></div></div>'+
 
    '<div class="field"><span>팀 이름 (초록 점 = 팀 기기 연결됨)</span><div class="names" id="l-names"></div></div>'+
-   '<button class="btn big" id="b-start">게임 시작</button><button class="linkbtn" id="b-home" style="justify-self:start">처음 화면으로</button></section></div></div>';
+   '<button class="btn big" id="b-start">게임 시작</button><button class="btn ghost" id="b-sim" title="아이패드 없이 칠판에서 게임이 저절로 진행돼요">🤖 자동 진행으로 미리 보기</button><button class="linkbtn" id="b-home" style="justify-self:start">처음 화면으로</button></section></div></div>';
   updateLobby(true);
 }
 function updateLobby(full){
