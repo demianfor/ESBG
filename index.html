@@ -2697,7 +2697,7 @@ function primary(){
 function primaryAction(fromKey){var p=primary();if(!p||(fromKey&&p.key===false))return false;p.fn();return true}
 
 /* 게임 버전: 고칠 때마다 바꿈 (첫 화면·칠판·아이패드에 표시, 칠판과 아이패드 버전이 다르면 아이패드에 새로고침 안내) */
-var APP_VER='2026.12.17-1430';
+var APP_VER='2026.12.17-1500';
 function verLabel(v){v=v||APP_VER;var m=String(v).match(/^(\d+)\.(\d+)\.(\d+)-(\d\d)(\d\d)/);return m?(+m[2])+'월 '+(+m[3])+'일 '+m[4]+':'+m[5]+' 버전':v}
 /* --- 칠판 렌더 --- */
 function renderBar(){var el=$('#bar');if(el)el.innerHTML=barInner()}
@@ -2970,10 +2970,10 @@ function scoresHTML(){
 }
 var WHEEL_POS={x:780,y:345,r:145};   /* 게임판 가운데 큰 룰렛 자리 */
 var DECOR=[
- ['whale',498,330,150],['ship',470,480,125],['submarine',525,175,105,0,1],['dolphin',200,215,92,.95],['lighthouse',572,520,84],
+ ['whale',498,330,150],['ship',470,480,125],['submarine',232,385,96,.92,1],['dolphin',200,215,92,.95],['lighthouse',572,520,84],
  ['fossil',215,775,80,0,1],['volcano',600,745,70,0,1],['rocks',800,746,62],['tree',1018,665,85],
  ['cloud',1205,165,100],['sun',1340,175,110],['observatory',1270,465,120,0,1],
- ['tree2',672,600,72],['tree',800,610,62],['lab2',1330,828,78],['lab',1548,846,74]
+ ['tree2',672,600,72],['tree',800,610,62],['lab',1238,818,138],['lab2',1392,826,122],['tree',1528,832,70]
 ];
 var ZONES=[['sea',14,14,590,610],['sky',618,14,968,500],['land',14,638,1050,248],['lab',1078,528,508,358]];
 function ptsPath(pts){return pts.map(function(p,i){return (i?'L':'M')+p[0]+' '+p[1]}).join(' ')}
@@ -3018,8 +3018,10 @@ function mapSVG(bare){
        '<mask id="mk-sea" maskUnits="userSpaceOnUse" x="0" y="0" width="1600" height="900"><rect x="-120" y="-120" width="752" height="768" rx="80" fill="#fff" filter="url(#soft)"/></mask>'+
        '<mask id="mk-sky" maskUnits="userSpaceOnUse" x="0" y="0" width="1600" height="900"><rect x="610" y="-120" width="1110" height="652" rx="80" fill="#fff" filter="url(#soft)"/></mask></defs>';
     o+='<image href="'+IMG.bg_lab[0]+'" x="0" y="0" width="1600" height="900" preserveAspectRatio="xMidYMid slice"/>';
-    if(IMG.bg_land)o+='<image href="'+IMG.bg_land[0]+'" x="0" y="540" width="1260" height="380" preserveAspectRatio="xMidYMid slice" mask="url(#mk-land)"/>';
-    if(IMG.bg_sea)o+='<image href="'+IMG.bg_sea[0]+'" x="0" y="0" width="680" height="700" preserveAspectRatio="xMidYMid slice" mask="url(#mk-sea)"/>';
+    if(IMG.bg_land)o+='<image href="'+IMG.bg_land[0]+'" x="0" y="540" width="1260" height="380" preserveAspectRatio="xMidYMid slice" mask="url(#mk-land)"/>'+
+       '<rect x="0" y="540" width="1260" height="380" fill="#FFF6EA" opacity=".22" mask="url(#mk-land)"/>';   /* 땅 질감을 살짝 밝게 */
+    if(IMG.bg_sea)o+='<image href="'+IMG.bg_sea[0]+'" x="0" y="0" width="680" height="700" preserveAspectRatio="xMidYMid slice" mask="url(#mk-sea)"/>'+
+       '<rect x="0" y="0" width="680" height="700" fill="#1B78B4" opacity=".32" mask="url(#mk-sea)" style="mix-blend-mode:multiply"/>';   /* 바다를 하늘보다 진하게(2026-12-17) */
     if(IMG.bg_sky)o+='<image href="'+IMG.bg_sky[0]+'" x="560" y="0" width="1040" height="580" preserveAspectRatio="xMidYMid slice" mask="url(#mk-sky)"/>';
     o+='<ellipse cx="300" cy="350" rx="140" ry="210" fill="#0B4F6C" opacity=".22" filter="url(#soft2)"/>';
   } else {
@@ -3029,9 +3031,9 @@ function mapSVG(bare){
     o+='<rect x="14" y="638" width="1050" height="248" rx="26" fill="#F5E2D8"/>';
     o+='<rect x="1078" y="528" width="508" height="358" rx="26" fill="#F4F6F7"/>';
   }
-  o+='<text x="470" y="600" text-anchor="middle" class="lane-label" fill="#11708A" opacity=".85">'+esc(TH.zones.sea)+'</text>';
-  o+='<text x="1105" y="520" text-anchor="middle" class="lane-label" fill="#5550C2" opacity=".85">'+esc(TH.zones.sky)+'</text>';
-  o+='<text x="215" y="700" text-anchor="middle" class="lane-label" fill="#B4532A" opacity=".85">'+esc(TH.zones.land)+'</text>';
+  /* 구역 이름: 칠판 뒷자리에서도 보이게 진한 배지(2026-12-17) */
+  function zb(x,y,t,c){var w=Math.round(String(t).length*19+44);return '<g class="zbadge" transform="translate('+x+','+y+')"><rect x="'+(-w/2)+'" y="-21" width="'+w+'" height="42" rx="21" fill="'+c+'" stroke="#fff" stroke-width="3"/><text y="8" text-anchor="middle" fill="#fff" style="font-family:var(--display);font-size:22px">'+esc(t)+'</text></g>'}
+  o+=zb(420,568,TH.zones.sea,'#0E5E86')+zb(1105,522,TH.zones.sky,'#4F4ABF')+zb(250,870,TH.zones.land,'#A2471F');
   /* 그림 소품: [이름, 중심x, 중심y, 크기(긴 변)] — 길과 칸 뒤에 깔림 */
   DECOR.forEach(function(d){var m=IMG[d[0]];if(!m||(d[5]&&!TH.sciProps))return;var sc=d[3]/Math.max(m[1],m[2]),w=m[1]*sc,h=m[2]*sc;o+='<image href="'+m[0]+'" x="'+(d[1]-w/2).toFixed(0)+'" y="'+(d[2]-h/2).toFixed(0)+'" width="'+w.toFixed(0)+'" height="'+h.toFixed(0)+'"'+(d[4]?' opacity="'+d[4]+'"':'')+'/>'});
   /* 길 */
