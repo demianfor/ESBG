@@ -160,6 +160,11 @@ p{margin:0}
 .throwpick{display:grid;grid-template-columns:1fr 1fr;gap:14px;justify-items:center}
 .throwpick .rollbtn{width:min(240px,40vw);font-size:1.7rem;line-height:1.25}
 .rollbtn[style*="--dc"]{background:var(--dc)}.rollbtn.alt{background:#fff!important;color:var(--dc);box-shadow:inset 0 0 0 4px var(--dc),0 10px 0 rgba(20,33,43,.18)}
+.rollbtn.hold{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:none;font-size:2.2rem;line-height:1.3}
+.rollbtn.hold.shaking{animation:holdshake .12s linear infinite}
+@keyframes holdshake{0%{transform:translate(0,0) rotate(0)}25%{transform:translate(-5px,2px) rotate(-3deg)}50%{transform:translate(4px,-3px) rotate(2deg)}75%{transform:translate(-3px,-2px) rotate(-2deg)}100%{transform:translate(0,0) rotate(0)}}
+.holdtip{margin:6px 0 0;font-size:.98rem;color:var(--muted)}
+#b-primary{-webkit-user-select:none;user-select:none;touch-action:none}
 .rollbtn.throw{margin-top:14px;width:min(300px,70vw);aspect-ratio:auto;padding:30px 0;font-size:2.4rem;animation:pulse .5s ease-in-out infinite alternate}
 @keyframes pulse{to{transform:scale(1.05)}}.rollpanel.nowheel .rptxt{font-size:1.3rem}.rollpanel.nowheel .rpn{font-size:2.6rem}
 .scores>*{flex:none}
@@ -1601,7 +1606,7 @@ function renderRole(){
    '<div class="brand-big"><h1>'+esc(TH.titleA)+' <span>'+esc(TH.titleB)+'</span></h1><p>'+esc(TH.subtitle)+'</p></div>'+
    '<div class="role-cards">'+
     '<button class="role-card" id="r-board"><span class="k">선생님 · 프로젝터</span><h2>칠판 화면</h2><p>게임판과 문제, 현황판을 띄우고 게임을 진행해요. 참가 코드가 여기서 만들어져요.</p></button>'+
-    '<button class="role-card" id="r-team"><span class="k">모둠 · 아이패드</span><h2>팀으로 참가</h2><p>칠판에 뜬 4자리 코드를 넣고 팀을 고르면, 룰렛과 답을 이 기기에서 보내요.</p></button>'+
+    '<button class="role-card" id="r-team"><span class="k">모둠 · 아이패드</span><h2>팀으로 참가</h2><p>칠판에 뜬 4자리 코드를 넣고 팀을 고르면, 주사위와 답을 이 기기에서 보내요.</p></button>'+
    '</div>'+
    '<p style="margin:0;display:flex;gap:18px;flex-wrap:wrap"><a href="#songs" class="linkbtn" style="font-size:1rem">🎵 노래 문제 미리 듣기 (수업 전 확인용)</a><a href="#bank" class="linkbtn" style="font-size:1rem">📋 나올 수 있는 문제 목록 보기</a><a href="#fx" class="linkbtn" style="font-size:1rem">✨ 효과음·연출 미리 보기</a></p>'+
    (function(){var g=S&&S.phase!=='lobby'&&S.phase!=='end'?S:null;if(!g){var sv=store.get('sg-board');if(sv&&sv.phase&&sv.phase!=='lobby'&&sv.phase!=='end')g=sv}
@@ -1644,8 +1649,12 @@ function startBoard(){
   document.onkeydown=function(e){
     if(location.hash!=='#board'||!S)return;
     var tg=e.target&&e.target.tagName;if(tg==='INPUT'||tg==='TEXTAREA'||tg==='BUTTON'||e.repeat)return;
-    if(['ArrowRight','PageDown','Enter',' '].indexOf(e.key)>=0){if(primaryAction(true)){e.preventDefault()}}
+    if(['ArrowRight','PageDown','Enter',' '].indexOf(e.key)>=0){if(S.phase==='turn'){boardHoldDown();e.preventDefault();return}if(primaryAction(true)){e.preventDefault()}}
   };
+  document.onkeyup=function(e){if(location.hash!=='#board'||!S)return;if(['ArrowRight','PageDown','Enter',' '].indexOf(e.key)>=0&&B.holdAt){boardHoldUp();e.preventDefault()}};
+  document.addEventListener('pointerdown',function(e){var b=e.target.closest&&e.target.closest('#b-primary');if(b&&location.hash==='#board'&&S&&S.phase==='turn'){B.holdBtn=true;boardHoldDown()}},true);
+  document.addEventListener('pointerup',function(e){if(B.holdBtn){B.holdBtn=false;boardHoldUp()}},true);
+  document.addEventListener('pointercancel',function(e){if(B.holdBtn){B.holdBtn=false;boardHoldUp()}},true);
 }
 function resumeSaved(){
   var lc=S&&S.phase==='lobby'?S.code:null;   /* 이어 하면 방금 만든 빈 대기실 번호는 지움 */
@@ -1848,7 +1857,7 @@ function simTick(){
   if(ph==='exam'){if(simHold(k,2500))return;var X=S.exam;if(!X)return;
     S.teams.forEach(function(_,t){var L=X.ans[t];for(var j=0;j<3;j++){if(L[j]==null){var q=X.qs[t][j];examAnswer(t,j,Math.random()<0.6?q.correct:Math.floor(Math.random()*q.opts.length));break}}});B.simKey='';return}
   if(ph==='examres'){if(simHold(k,3000))return;return primaryAction()}
-  if(ph==='turn'){if(simHold(k,1200))return;var shk=S.shake&&S.shake.turn===S.turnId;if(!shk&&!B.simShook&&Math.random()<.4){B.simShook=k;return shakeStart()}if(shk&&simHold(k+'s',1400))return;B.simShook=null;return roll()}
+  if(ph==='turn'){if(simHold(k,1200))return;var shk=S.shake&&S.shake.turn===S.turnId;if(!shk)return shakeStart(Math.random()<.5?'tap':'hold');if(S.shake.mode==='hold'){if(simHold(k+'s',1800))return;return roll()}return}
   if(ph==='fork'&&S.fork){if(simHold(k+'f',1800))return;return chooseFork(Math.random()<0.5?0:1)}
   if(ph==='question'&&S.q){var q=S.q;k+='|'+q.id;
     if(q.waitPlay){q.waitPlay=false;q.ends=Date.now()+q.total*1000;q.t0=Date.now();commit()}
@@ -1878,7 +1887,7 @@ function onAct(t,a){
   else if(a.t==='lotto'&&S.phase==='lotto'&&S.lotto&&a.ref===S.lotto.id)lottoPick(t,+a.v);
   else if(a.t==='exam'&&S.phase==='exam'&&S.exam&&a.ref===S.exam.id&&a.v)examAnswer(t,a.v.k,a.v.a);
   else if(a.t==='roll'&&S.phase==='turn'&&t===S.cur&&a.ref===S.turnId)roll();
-  else if(a.t==='shake'&&S.phase==='turn'&&t===S.cur&&a.ref===S.turnId)shakeStart();
+  else if(a.t==='shake'&&S.phase==='turn'&&t===S.cur&&a.ref===S.turnId)shakeStart(a.v==='tap'?'tap':'hold');
   else if(a.t==='name'&&typeof a.v==='string'){var nv=a.v.trim().slice(0,10);if(nv){if(S.phase==='lobby'){S.names[t]=nv;var ni=document.querySelector('[data-name="'+t+'"]');if(ni&&document.activeElement!==ni)ni.value=nv;store.set('sg-board',S);broadcast()}else if(S.phase==='job'&&S.teams[t]){S.teams[t].name=nv;S.names[t]=nv;commit()}}}
   else if(a.t==='ans'&&S.phase==='question'&&S.q&&a.ref===S.q.id)answer(t,a.v);
   else if(a.t==='fork'&&S.phase==='fork'&&S.fork&&t===S.fork.team&&a.ref===S.turnId)chooseFork(a.v);
@@ -2056,8 +2065,14 @@ function diceSync(){
   diceHide();
 }
 /* 흔들기 시작(팀 기기의 '흔들어서 던지기' 또는 칠판 버튼). 5초 안에 안 던지면 저절로 던짐 */
-function shakeStart(){if(S.phase!=='turn'||B.busy||(S.shake&&S.shake.turn===S.turnId))return;S.shake={turn:S.turnId,at:Date.now()};commit();
-  clearTimeout(B.shakeT);var tid=S.turnId;B.shakeT=setTimeout(function(){if(S.phase==='turn'&&S.turnId===tid&&S.shake)roll()},5200)}
+/* 던지기 버튼 하나: 톡 누르면 1초 흔들고 던짐, 꾹 누르고 있으면 계속 흔들다가 손을 떼면 던짐(최대 5초) */
+function shakeStart(mode){if(S.phase!=='turn'||B.busy)return;var now=Date.now(),was=S.shake&&S.shake.turn===S.turnId;
+  if(!was){S.shake={turn:S.turnId,at:now,mode:mode||'tap'};commit()}else if(mode==='tap')S.shake.mode='tap';
+  clearTimeout(B.shakeT);var tid=S.turnId,wait=S.shake.mode==='tap'?Math.max(300,S.shake.at+1000-now):5000;
+  B.shakeT=setTimeout(function(){if(S.phase==='turn'&&S.turnId===tid&&S.shake)roll()},wait)}
+/* 칠판에서 마우스·키를 꾹 누를 때 */
+function boardHoldDown(){if(S&&S.phase==='turn'&&!B.busy&&!B.holdAt){B.holdAt=Date.now();shakeStart('hold')}}
+function boardHoldUp(){if(!B.holdAt)return;var d=Date.now()-B.holdAt;B.holdAt=0;if(S.phase!=='turn')return;if(d<350)shakeStart('tap');else roll()}
 /* 아이패드용 평면 주사위 */
 function die2D(v,col,rolling){var s='<div class="die2d'+(rolling?' rolling':'')+'" style="--dc:'+col+'">';for(var k=0;k<9;k++)s+='<i'+(!rolling&&DIE_PIPS[v]&&DIE_PIPS[v].indexOf(k)>=0?' class="on"':'')+'></i>';return s+(rolling?'<b>?</b>':'')+'</div>'}
 
@@ -2537,7 +2552,7 @@ function primary(){
     case 'exam':return {label:esc(TH.exam)+' 마치기',fn:examFinish,key:false};
     case 'examres':return {label:'게임 시작',fn:beginTurns};
     case 'lotto':return S.lotto&&S.lotto.drawn?{label:'다음 차례',fn:lottoEnd}:S.lotto&&S.lotto.v==null&&Date.now()>S.lotto.ends-(LOTTO_SEC-3)*1000?{label:S.lotto.kind==='num'?'추첨하기':'결과 발표',fn:lottoDraw,key:false}:null;
-    case 'turn':return {label:S.shake&&S.shake.turn===S.turnId?'🎲 던지기!':'🎲 주사위 던지기',fn:roll};
+    case 'turn':return {label:S.shake&&S.shake.turn===S.turnId?'🎲 달그락…':'🎲 주사위 던지기',fn:function(){if(!B.holdAt)shakeStart('tap')},hold:true};
     case 'question':return {label:'지금 정답 공개',fn:reveal,key:false};
     case 'reveal':case 'event':return B.busy?null:{label:S.ev&&S.ev.thenResolve&&S.phase==='event'?'도착한 칸으로':S.ev&&S.ev.again?'한 번 더 돌리기':'다음 차례',fn:nextTurn};
   }
@@ -2546,7 +2561,7 @@ function primary(){
 function primaryAction(fromKey){var p=primary();if(!p||(fromKey&&p.key===false))return false;p.fn();return true}
 
 /* 게임 버전: 고칠 때마다 바꿈 (첫 화면·칠판·아이패드에 표시, 칠판과 아이패드 버전이 다르면 아이패드에 새로고침 안내) */
-var APP_VER='2026.12.17-1130';
+var APP_VER='2026.12.17-1145';
 function verLabel(v){v=v||APP_VER;var m=String(v).match(/^(\d+)\.(\d+)\.(\d+)-(\d\d)(\d\d)/);return m?(+m[2])+'월 '+(+m[3])+'일 '+m[4]+':'+m[5]+' 버전':v}
 /* --- 칠판 렌더 --- */
 function renderBar(){var el=$('#bar');if(el)el.innerHTML=barInner()}
@@ -2578,7 +2593,7 @@ function bindBar(){
     else if(id==='b-newgame'){if(G)G.remove().catch(function(){});G=null;newGame();store.set('sg-board',S);B.online=[];rejoin();B.mounted=null;renderBoard()}
     else if(id==='b-shake'){shakeStart()}
     else if(id==='b-end2'){B.confirmEnd=false;if(S.phase==='end'){if(G)G.remove().catch(function(){});G=null;newGame();store.set('sg-board',S);B.online=[];rejoin();B.mounted=null;renderBoard()}else endGame()}
-    else if(id==='b-primary'){primaryAction(false)}
+    else if(id==='b-primary'){if(S.phase==='turn')return;primaryAction(false)}
     else if(id==='b-manual'){B.manual=!B.manual;renderBoard()}
     else if(b.dataset.yt){if(b.dataset.yt==='play')ytPlay();else ytRestart()}
     else if(b.dataset.mans){var p=b.dataset.mans.split(':');answer(+p[0],+p[1])}
@@ -2774,7 +2789,7 @@ function centerWheelSVG(){
 function rollPanel(){
   var ph=S.phase;if(['turn','rolling','moving','fork'].indexOf(ph)<0||!S.teams[S.cur])return '';
   var t=S.teams[S.cur],d=S.dice&&(ph!=='turn')?S.dice:null,txt;
-  if(ph==='turn'){var shk=S.shake&&S.shake.turn===S.turnId;txt='<b style="color:'+t.color+'">'+esc(t.name)+'</b> 차례'+(S.twice?' · 주사위 두 개!':'')+(shk?'<span class="shk">🤾 흔드는 중… 던지기를 누르세요</span>':'<button class="btn ghost" id="b-shake">🤾 흔들어서 던지기</button>')+'<small>게임판의 점선 숫자 = 주사위가 그 숫자면 도착하는 칸</small>'}
+  if(ph==='turn'){var shk=S.shake&&S.shake.turn===S.turnId;txt='<b style="color:'+t.color+'">'+esc(t.name)+'</b> 차례'+(S.twice?' · 주사위 두 개!':'')+(shk?'<span class="shk">🎲 달그락달그락…</span>':'')+'<small>게임판의 점선 숫자 = 주사위가 그 숫자면 도착하는 칸</small>'}
   else if(ph==='rolling')txt=d&&d.rolling?'<b style="color:'+t.color+'">'+esc(t.name)+'</b><span>주사위 굴리는 중…</span>':'<b style="color:'+t.color+'">'+esc(t.name)+'</b>'+(d&&d.rolls?'<small>('+d.rolls.join(', ')+' 중 큰 수)</small>':'')+'<span><span class="rpn">'+(d?d.v:'')+'</span>칸 이동!</span>';
   else txt='<b style="color:'+t.color+'">'+esc(t.name)+'</b><span><span class="rpn">'+(d?d.v:'')+'</span>칸 이동'+(ph==='moving'&&S.moving?' · 남은 칸 '+S.moving.left:ph==='fork'?' · 갈림길!':'')+'</span>';
   return '<div class="rollpanel nowheel"><div class="rptxt">'+txt+'</div></div>';   /* 주사위는 게임판 가운데(#dicelayer) */
@@ -2922,7 +2937,7 @@ function camApply(key,sel,tgt){
     put();if(done){c.run=false;return}requestAnimationFrame(step);
   })();
 }
-/* 차례인 팀: 룰렛 1~6이 나오면 도착하는 칸을 점선 숫자로 미리 보여 줌 (갈림길은 두 길 모두, STOP·은퇴에서는 멈춤) */
+/* 차례인 팀: 주사위 1~6이 나오면 도착하는 칸을 점선 숫자로 미리 보여 줌 (갈림길은 두 길 모두, STOP·은퇴에서는 멈춤) */
 function previewSVG(){
   if(!(S.phase==='turn'||(S.phase==='rolling'&&S.dice&&S.dice.rolling))||!S.teams||!S.teams[S.cur])return '';
   var t=S.teams[S.cur];if(t.done||t.pos==='GOAL')return '';
@@ -3292,6 +3307,14 @@ function teamDetach(){if(TG){TG.child('state').off();TG.child('board').off();cle
 function setOnline(){clearOnline();if(!TG||T.me==null)return;onlineRef=TG.child('online/'+T.me+'/'+DEVICE);onlineRef.onDisconnect().remove();onlineRef.set(true).catch(function(){})}
 function clearOnline(){if(onlineRef){try{onlineRef.onDisconnect().cancel()}catch(e){}onlineRef.remove().catch(function(){});onlineRef=null}}
 function setPres(){setOnline()}
+/* 아이패드 [던지기]: 누르는 순간 흔들기 시작, 떼면 던지기(톡이면 1초 흔들고 칠판이 던짐) */
+var THOLD={at:0,el:null};
+document.addEventListener('pointerdown',function(e){var b=e.target.closest&&e.target.closest('#t-hold');if(!b||b.disabled||!T.S)return;e.preventDefault();THOLD.at=Date.now();THOLD.el=b;THOLD.ref=T.S.turnId;b.classList.add('shaking');b.innerHTML='🎲<br>달그락…';act('shake','hold',THOLD.ref);
+  try{b.setPointerCapture(e.pointerId)}catch(x){}clearTimeout(THOLD.t);THOLD.t=setTimeout(function(){tholdUp()},5000)},true);
+function tholdUp(){if(!THOLD.at)return;var d=Date.now()-THOLD.at,b=THOLD.el;THOLD.at=0;clearTimeout(THOLD.t);if(d<350)act('shake','tap',THOLD.ref);else act('roll',null,THOLD.ref);
+  if(b){b.classList.remove('shaking');b.disabled=true;b.innerHTML='🎲<br>던졌어요!'}setTimeout(function(){renderTeam(true)},2500)}
+document.addEventListener('pointerup',function(){tholdUp()},true);document.addEventListener('pointercancel',function(){tholdUp()},true);
+document.addEventListener('contextmenu',function(e){if(e.target.closest&&e.target.closest('#t-hold,#b-primary'))e.preventDefault()},true);
 function act(t,v,ref){
   if(!TG||T.me==null)return;T.n++;
   TG.child('acts/'+T.me).set({n:T.n,t:t,v:v==null?null:v,ref:ref==null?null:ref}).catch(function(){T.err='보내지 못했어요. 다시 눌러 주세요.';renderTeam(true)});
@@ -3309,6 +3332,7 @@ function renderTeam(force){
   if(location.hash!=='#team')return;
   var s=T.S;
   var key=JSON.stringify([s&&[s.th&&s.th.title,s.phase,s.teams,s.cur,s.turnId,s.dice,s.shake,s.ev,s.fork,s.defend,s.dump,s.discard,s.twice,s.toast,s.exam&&[s.exam.id,s.exam.ans,s.exam.done],s.lotto,T.ex,s.q&&[s.q.id,s.q.answered,s.q.correct,s.q.half,s.q.dbl,s.q.ins,s.q.waitPlay,s.q.okv,s.q.artOk,s.q.results,s.q.hint,s.q.allIn]],T.me,T.sel,T.board,T.err,T.code]);
+  if(!force&&typeof THOLD!=='undefined'&&THOLD.at)return;   /* 던지기 버튼을 꾹 누르는 동안은 화면을 다시 그리지 않음 */
   if(!force&&key===T.lastKey)return;T.lastKey=key;
   if(s&&s.th)adoptTheme(s.th);
   var me=(s&&T.me!=null&&s.teams[T.me])?s.teams[T.me]:null;
@@ -3356,9 +3380,8 @@ function teamBody(s,me){
       return nameForm(me)+'<div class="hero-msg" style="padding-block:10px"><h2>우리 팀 캐릭터를 골라요</h2><p>고른 캐릭터가 게임판의 말이 돼요. 다음은 '+esc(TH.exam)+'!</p></div>'+
         (CHARS.length?'<div class="chars">'+CHARS.map(function(c){var tk=taken[c];return '<button class="charbtn'+(me.char===c?' sel':'')+'" data-char="'+c+'"'+(tk?' disabled':'')+'><img src="'+imgSrc('tok_'+c)+'" alt="">'+(tk?'<small>'+esc(tk)+'</small>':'')+'</button>'}).join('')+'</div>':'');
     case 'turn':
-      if(isMe){var col=me.color,shk=s.shake&&s.shake.turn===s.turnId;
-        if(shk)return '<div class="hero-msg"><h2>🤾 흔드는 중!</h2><p>칠판에서 주사위가 달그락달그락… 원할 때 던지세요! (5초 뒤 자동)</p></div><div style="display:grid;place-items:center">'+die2D(0,col,true)+'<button class="rollbtn throw" id="t-throw" style="--dc:'+col+'">던지기!</button></div>';
-        return '<div class="hero-msg"><h2>우리 팀 차례!</h2><p>'+(s.twice?'<b>주사위 두 개!</b> 두 개를 던져 큰 수로 가요.':'주사위를 던져 앞으로 나아가요. (1~'+ROLL_MAX+'칸)')+' 던지는 방법을 골라요.</p></div><div class="throwpick"><button class="rollbtn" id="t-roll" style="--dc:'+col+'">🎲<br>바로 던지기</button><button class="rollbtn alt" id="t-shake" style="--dc:'+col+'">🤾<br>흔들어서 던지기</button></div>'}
+      if(isMe){var col=me.color;
+        return '<div class="hero-msg"><h2>우리 팀 차례!</h2><p>'+(s.twice?'<b>주사위 두 개!</b> 두 개를 던져 큰 수로 가요.':'주사위를 던져 앞으로 나아가요. (1~'+ROLL_MAX+'칸)')+'</p><p class="holdtip">톡 누르면 바로 던지고, <b>꾹 누르고 있으면</b> 흔들다가 손을 떼는 순간 던져요!</p></div><div style="display:grid;place-items:center"><button class="rollbtn hold" id="t-hold" style="--dc:'+col+'">🎲<br>던지기</button></div>'}
       return '<div class="hero-msg"><h2>'+esc(cur.name)+' 차례</h2><p>위 게임판을 보면서 기다려요. 문제가 나오면 우리 팀도 함께 풀어요!</p></div>'+miniBoard(s);
     case 'rolling':case 'moving':
       return '<div class="hero-msg" style="padding-block:6px">'+(s.dice?'<div class="die2row">'+(s.dice.rolls||[s.dice.v]).map(function(v){return die2D(v,cur.color,!!s.dice.rolling)}).join('')+'</div>':'')+'<h2>'+esc(cur.name)+(s.dice&&!s.dice.rolling?' '+s.dice.v+'칸 이동':' 주사위 굴리는 중')+(s.phase==='moving'&&s.moving?' · 남은 칸 '+s.moving.left:'')+'</h2>'+(s.flash?'<p>'+esc(s.flash)+'</p>':'')+'</div>';
@@ -3478,8 +3501,7 @@ function bindTeam(){
     else if(b.dataset.tuse){act('use',b.dataset.tuse,T.S.turnId);b.disabled=true;b.style.opacity='.6'}
     else if(b.dataset.tdef){if(T.S&&T.S.defend){act('defend',b.dataset.tdef,T.S.defend.id);b.disabled=true;b.style.opacity='.6'}}
     else if(b.dataset.tdis!=null){if(T.S&&T.S.discard){act('discard',b.dataset.tdis,T.S.discard.id);b.disabled=true;b.style.opacity='.6'}}
-    else if(b.id==='t-roll'||b.id==='t-throw'){act('roll',null,T.S.turnId);b.disabled=true;b.textContent='던지는 중…';setTimeout(function(){renderTeam(true)},4000)}
-    else if(b.id==='t-shake'){act('shake',null,T.S.turnId);b.disabled=true;b.innerHTML='🤾<br>잡는 중…';setTimeout(function(){renderTeam(true)},3000)}
+    else if(b.id==='t-hold'){/* 꾹 누르기는 pointer 이벤트에서 처리 */}
     else if(b.dataset.lotto){if(T.S&&T.S.lotto){act('lotto',+b.dataset.lotto,T.S.lotto.id);b.style.opacity='.6'}}
     else if(b.dataset.exans!=null){var X=T.S&&T.S.exam;if(!X||X.done)return;var pp=b.dataset.exans.split(':'),kq=+pp[0],av=+pp[1];if(!T.ex||T.ex.id!==X.id)T.ex={id:X.id,loc:[null,null,null],view:-1};if(T.ex.loc[kq]!=null||X.ans[T.me][kq]!=null)return;T.ex.loc[kq]=av;T.ex.view=kq;act('exam',{k:kq,a:av},X.id);renderTeam(true)}
     else if(b.id==='t-exnext'){if(T.ex)T.ex.view=-1;renderTeam(true)}
