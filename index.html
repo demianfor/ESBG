@@ -163,8 +163,14 @@ p{margin:0}
 .codeqr{display:flex;gap:22px;align-items:center;flex-wrap:wrap}.qrbox{display:grid;gap:6px;justify-items:center;text-align:center;color:var(--muted);font-weight:700;font-size:.85rem;line-height:1.35}
 .qrbox svg{border-radius:12px;box-shadow:0 0 0 1px var(--line)}
 .qrhint{background:#fff;color:var(--ink)!important;border-radius:6px;padding:1px 6px;margin-left:6px;font-weight:800}
+.pickteam button.taken{opacity:.45;filter:grayscale(.5);cursor:not-allowed}
+.recode{text-align:center;margin:14px 0 0;color:var(--muted);font-weight:600}
 .qrmodal{position:fixed;inset:0;background:rgba(20,33,43,.55);display:grid;place-items:center;z-index:80;cursor:pointer}
-.qrcard{background:#fff;border-radius:24px;padding:26px 30px;display:grid;gap:12px;justify-items:center;text-align:center}.qrcard small{color:var(--muted);font-weight:700;margin-right:8px}.qrcard b{font-family:var(--display);font-size:3rem;letter-spacing:.12em}.qrcard p{margin:0;font-weight:700}
+.qrcard{background:#fff;border-radius:24px;padding:26px 30px;display:grid;gap:12px;justify-items:center;text-align:center;cursor:default;max-height:94vh;overflow:auto}
+.clbox{display:grid;gap:6px;width:100%;min-width:380px;text-align:left;border-top:1.5px solid var(--line);padding-top:12px}.clhead{margin:0 0 2px;font-weight:700}.clhead small{font-weight:600}
+.qrcard .clrow b{font-family:var(--display);font-size:1.15rem;letter-spacing:0}.qrcard .clrow small{font-weight:600}
+.clrow{display:grid;grid-template-columns:16px 1fr auto auto;gap:10px;align-items:center}.clrow .tc{width:14px;height:14px;border-radius:4px}.clrow small{margin:0!important}
+.nrel{font-size:.78rem;padding:3px 8px}.qrcard small{color:var(--muted);font-weight:700;margin-right:8px}.qrcard b{font-family:var(--display);font-size:3rem;letter-spacing:.12em}.qrcard p{margin:0;font-weight:700}
 .endbtns{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:6px}
 .inprog{margin:0;background:#E7F5EC;color:#1F6B45;border-radius:12px;padding:10px 14px;font-weight:700}
 .rollpanel{margin-top:12px;background:var(--card);border-radius:16px;padding:12px;box-shadow:inset 0 0 0 1px var(--line);display:grid;justify-items:center;gap:8px;text-align:center}
@@ -504,7 +510,7 @@ button.hcard.can{background:#1C6FD1;color:#fff;box-shadow:none}
 .setp .field>span{color:var(--ink);font-size:.92rem}
 .setp .seg{background:#F4F7F9}
 .setp .seg button.sel{background:var(--ink);color:#fff;box-shadow:0 3px 0 #000}
-.setp .nrow{grid-template-columns:34px 1fr auto}
+.setp .nrow{grid-template-columns:34px 1fr auto auto}
 .setp .nrow .tc{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;color:#fff;font-family:var(--display);font-size:1.1rem;box-shadow:0 3px 0 rgba(20,33,43,.25)}
 .setp .nrow input{padding:10px 14px;font-weight:700;font-size:1.05rem}
 .npill{font-size:.8rem;font-weight:700;padding:4px 10px;border-radius:999px;background:var(--wash);color:var(--muted);min-width:4.2em;text-align:center}
@@ -1814,6 +1820,7 @@ function boardConnect(){
   joinedCode=S.code;G=d.ref('games/'+S.code);B.lastState=null;
   var bref=G.child('board');bref.onDisconnect().remove();bref.set(true).catch(function(){});fbAutoDrop();
   G.child('acts').on('value',function(snap){var v=snap.val()||{};Object.keys(v).forEach(function(k){var a=v[k];if(a&&typeof a.n==='number'&&B.lastN[k]!==a.n){B.lastN[k]=a.n;onAct(+k,a)}})});
+  G.child('claim').on('value',function(snap){B.claim=snap.val()||{};if(S.phase==='lobby')updateLobby();var m=document.getElementById('qrmodal');if(m)qrModalFill(m)});
   G.child('online').on('value',function(snap){
     var v=snap.val()||{},online=[];Object.keys(v).forEach(function(k){if(v[k])online[+k]=true});
     var changed=false;for(var i=0;i<6;i++){if(!!online[i]!==!!B.online[i])changed=true}
@@ -1827,7 +1834,7 @@ function boardConnect(){
   })}
   broadcast();
 }
-function boardDetach(){if(G){G.child('acts').off();G.child('online').off();G.child('board').remove().catch(function(){})}G=null}
+function boardDetach(){B.claim={};if(G){G.child('acts').off();G.child('online').off();G.child('claim').off();G.child('board').remove().catch(function(){})}G=null}
 function rejoin(){joinedCode=null;B.lastN={};B.online=[];boardConnect()}
 function pub(){
   var s=S;
@@ -2697,7 +2704,7 @@ function primary(){
 function primaryAction(fromKey){var p=primary();if(!p||(fromKey&&p.key===false))return false;p.fn();return true}
 
 /* 게임 버전: 고칠 때마다 바꿈 (첫 화면·칠판·아이패드에 표시, 칠판과 아이패드 버전이 다르면 아이패드에 새로고침 안내) */
-var APP_VER='2026.12.17-1500';
+var APP_VER='2026.12.17-1545';
 function verLabel(v){v=v||APP_VER;var m=String(v).match(/^(\d+)\.(\d+)\.(\d+)-(\d\d)(\d\d)/);return m?(+m[2])+'월 '+(+m[3])+'일 '+m[4]+':'+m[5]+' 버전':v}
 /* --- 칠판 렌더 --- */
 function renderBar(){var el=$('#bar');if(el)el.innerHTML=barInner()}
@@ -3328,9 +3335,16 @@ function qrSVG(text,px){try{var q=qrcode(0,'M');q.addData(text);q.make();var n=q
   for(var r=0;r<n;r++)for(var c=0;c<n;c++)if(q.isDark(r,c))d+='M'+(c+m)+' '+(r+m)+'h1v1h-1z';
   return '<svg viewBox="0 0 '+(n+2*m)+' '+(n+2*m)+'" width="'+(px||180)+'" height="'+(px||180)+'" shape-rendering="crispEdges" role="img" aria-label="참가 QR 코드"><rect width="100%" height="100%" fill="#fff"/><path d="'+d+'" fill="#14212B"/></svg>'}catch(e){return ''}}
 function showQRModal(){if(!S||!S.code)return;var old=document.getElementById('qrmodal');if(old){old.remove();return}
-  var box=document.createElement('div');box.id='qrmodal';box.className='qrmodal';
-  box.innerHTML='<div class="qrcard">'+qrSVG(joinURL(S.code),360)+'<div><small>참가 코드</small><b class="num">'+S.code+'</b></div><p>아이패드 카메라로 찍으면 바로 참가 화면이 열려요</p><button class="btn ghost">닫기</button></div>';
-  box.onclick=function(){box.remove()};document.body.appendChild(box)}
+  var box=document.createElement('div');box.id='qrmodal';box.className='qrmodal';qrModalFill(box);
+  box.onclick=function(e){if(e.target===box||(e.target.closest&&e.target.closest('.qrclose')))box.remove()};document.body.appendChild(box)}
+/* 팀 자리 잠금(2026-12-17): 한 팀은 한 기기만. 아이패드를 바꿔야 하면 여기서 [연결 풀기] */
+function claimRows(){var c=B.claim||{};return S.teams.map(function(t,i){var cl=!!c[i],on=!!B.online[i];
+  return '<div class="clrow"><span class="tc" style="background:'+t.color+'"></span><b>'+esc(t.name)+'</b><small>'+(on?'연결됨':cl?'잠깐 끊김 (자리는 지켜져요)':'비어 있음')+'</small>'+(cl?'<button class="linkbtn" data-unclaim="'+i+'" title="이 팀을 다른 아이패드가 고를 수 있게 풀어요">연결 풀기</button>':'<span></span>')+'</div>'}).join('')}
+function qrModalFill(box){box.innerHTML='<div class="qrcard">'+qrSVG(joinURL(S.code),300)+'<div><small>참가 코드</small><b class="num">'+S.code+'</b></div><p>아이패드 카메라로 찍으면 바로 참가 화면이 열려요</p>'+
+  '<div class="clbox"><p class="clhead">팀 기기 연결 <small>아이패드를 바꿔야 할 때만 [연결 풀기]</small></p>'+claimRows()+'</div><button class="btn ghost qrclose">닫기</button></div>'}
+document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-unclaim]');if(!b||!G)return;e.preventDefault();e.stopPropagation();var i=b.dataset.unclaim;
+  if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='정말 풀까요?';setTimeout(function(){if(b.isConnected){b.dataset.sure='';b.textContent=b.classList.contains('mini')?'풀기':'연결 풀기'}},3000);return}
+  G.child('claim/'+i).remove().catch(function(){});G.child('online/'+i).remove().catch(function(){})},true);
 /* --- 대기실 --- */
 function mountLobby(){
   var lbg='';try{var kp=S;S={teams:[],cur:-1,phase:'x'};try{lbg=mapSVG(true).replace('<svg ','<svg preserveAspectRatio="xMidYMid slice" aria-hidden="true" ')}finally{S=kp}}catch(e){}
@@ -3412,10 +3426,11 @@ function updateLobby(full){
   $('#l-est').textContent='예상 약 '+Math.round(S.teamCount*S.maxRounds*(pc?pc.m:PACE_DEF)+(pc?0:5))+'분'+(pc?' (지난 게임 '+pc.n+'판 기준)':'')+' · 완주까지 '+SHORTEST+'~'+LONGEST+'칸 (주사위 1~'+ROLL_MAX+', 평균 '+((ROLL_MAX+1)/2)+'칸)';
   var box=$('#l-names');
   if(full||box.children.length!==S.teamCount){
-    box.innerHTML=S.names.slice(0,S.teamCount).map(function(n,i){return '<label class="nrow"><span class="tc" style="background:'+TC[i]+'">'+(i+1)+'</span><input id="name-'+i+'" data-name="'+i+'" value="'+esc(n)+'" maxlength="10" aria-label="'+(i+1)+'번 팀 이름"><span class="npill" data-on="'+i+'"></span></label>'}).join('');
+    box.innerHTML=S.names.slice(0,S.teamCount).map(function(n,i){return '<label class="nrow"><span class="tc" style="background:'+TC[i]+'">'+(i+1)+'</span><input id="name-'+i+'" data-name="'+i+'" value="'+esc(n)+'" maxlength="10" aria-label="'+(i+1)+'번 팀 이름"><span class="npill" data-on="'+i+'"></span><button type="button" class="linkbtn nrel mini" data-unclaim="'+i+'" hidden>풀기</button></label>'}).join('');
     box.querySelectorAll('input').forEach(function(inp){inp.oninput=function(){S.names[+inp.dataset.name]=inp.value;store.set('sg-board',S);clearTimeout(B.nt);B.nt=setTimeout(broadcast,400)}});
   }
-  box.querySelectorAll('[data-on]').forEach(function(d){var on=!!B.online[+d.dataset.on];d.classList.toggle('on',on);if(d.classList.contains('npill'))d.textContent=on?'연결됨':'대기'});
+  box.querySelectorAll('[data-on]').forEach(function(d){var on=!!B.online[+d.dataset.on];d.classList.toggle('on',on);var cl=!!(B.claim||{})[+d.dataset.on];if(d.classList.contains('npill'))d.textContent=on?'연결됨':cl?'끊김':'대기'});
+  box.querySelectorAll('[data-unclaim]').forEach(function(u){u.hidden=!(B.claim||{})[+u.dataset.unclaim]});
   $('#l-saved').innerHTML=B.saved?'<div class="note" style="display:grid;gap:10px"><b>진행 중이던 게임이 있어요</b><span>코드 '+esc(B.saved.code)+' · '+B.saved.round+'라운드 · '+B.saved.teams.length+'팀</span><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="b-resume">이어서 하기</button><button class="btn ghost" id="b-discard">새로 시작</button></div></div>':'';
   $('#l-conn').innerHTML=B.conn==='on'?'':'<p class="banner">'+(B.conn==='nocfg'?'아직 실시간 연결 설정(Firebase)이 들어가지 않았어요. 칠판에서 캐릭터와 답을 대신 입력하며 진행할 수 있어요.':B.conn==='off'?'실시간 연결 서버에 닿지 않아요. 인터넷 연결을 확인해 주세요. 칠판에서 대신 입력하며 진행할 수도 있어요.':'연결 중…')+'</p>';
 }
@@ -3426,20 +3441,26 @@ function updateLobby(full){
 var T={code:null,me:null,R:null,S:null,n:Date.now(),board:false,qid:null,qEnds:0,sel:null,lastKey:'',tick:null,joining:false,err:''};
 function startTeam(){
   var sv=store.get('sg-team');
-  if(T.qrCode){var qc=T.qrCode;T.qrCode=null;T.me=sv&&sv.code===qc&&typeof sv.me==='number'?sv.me:null;teamJoin(qc)}   /* QR로 들어오면 참가 코드 자동 입력 */
-  else if(sv&&sv.code&&!TG){T.code=sv.code;T.me=typeof sv.me==='number'?sv.me:null;teamJoin(T.code)}
+  /* 지난 시간 게임 정보는 버림: 3시간 안에 이 기기로 들어갔던 게임만 이어서(새로고침 대비) */
+  if(sv&&!(sv.at&&Date.now()-sv.at<3*3600e3)){store.del('sg-team');sv=null}
+  if(T.qrCode){var qc=T.qrCode;T.qrCode=null;T.me=sv&&sv.code===qc&&typeof sv.me==='number'?sv.me:null;T.auto=false;teamJoin(qc)}   /* QR로 들어오면 참가 코드 자동 입력 */
+  else if(sv&&sv.code&&!TG){T.code=sv.code;T.me=typeof sv.me==='number'?sv.me:null;T.auto=true;teamJoin(T.code)}
   renderTeam(true);
   if(!T.tick)T.tick=setInterval(teamTick,250);
 }
 var TG=null,onlineRef=null,teamWatching=false;
 function teamJoin(code){
-  T.err='';T.S=null;T.code=code;T.board=false;store.set('sg-team',{code:code,me:T.me});
+  T.err='';T.S=null;T.code=code;T.board=false;T.claim={};T.held=false;store.set('sg-team',{code:code,me:T.me,at:Date.now()});
   var d=getDB();
   if(!d){T.err=FIREBASE_CONFIG?'연결 모듈을 불러오지 못했어요. 인터넷 연결을 확인하고 새로 고쳐 주세요.':'아직 실시간 연결 설정이 들어가지 않았어요. 선생님께 알려 주세요.';renderTeam(true);return}
   teamDetach();
   TG=d.ref('games/'+code);
   TG.child('state').on('value',function(snap){
-    var raw=snap.val();if(!raw){T.S=null;renderTeam(true);return}
+    var raw=snap.val();
+    /* 자동으로 이어 들어간 지난 게임이 없어졌거나 끝났으면 → 바로 코드 입력 화면 */
+    if(T.auto&&(!raw||(function(){try{return JSON.parse(raw).phase==='end'}catch(e){return false}})())){T.auto=false;teamRecode('지난 게임은 끝났어요. 칠판의 새 참가 코드를 넣어 주세요.');return}
+    T.auto=false;
+    if(!raw){T.S=null;renderTeam(true);return}
     var s;try{s=JSON.parse(raw)}catch(e){return}
     if(!s||s.code!==T.code||!Array.isArray(s.teams))return;
     T.S=s;
@@ -3447,11 +3468,26 @@ function teamJoin(code){
     renderTeam();
   },function(){T.err='게임 정보를 읽지 못했어요. Firebase 규칙을 확인해 주세요.';renderTeam(true)});
   TG.child('board').on('value',function(s){var b=!!s.val();if(b!==T.board){T.board=b;renderTeam(true)}});
+  TG.child('claim').on('value',function(snap){T.claim=snap.val()||{};
+    if(T.me!=null){var c=T.claim[T.me];
+      if(c===DEVICE)T.held=true;
+      else if(c||T.held){T.me=null;T.held=false;clearOnline();store.set('sg-team',{code:T.code,me:null,at:Date.now()});T.err=c?'다른 기기가 이 팀을 쓰고 있어요. 다른 팀을 골라 주세요.':'선생님이 이 팀의 기기 연결을 풀었어요. 우리 팀을 다시 골라 주세요.'}
+      else claimTeam(T.me,true);   /* 새로고침해서 다시 들어온 경우: 자리 다시 잡기 */
+    }
+    renderTeam(true)});
   if(!teamWatching){teamWatching=true;connWatch.push(function(c){if(c&&TG&&T.me!=null)setOnline()})}
   if(T.me!=null)setOnline();
   renderTeam(true);
 }
-function teamDetach(){if(TG){TG.child('state').off();TG.child('board').off();clearOnline()}TG=null}
+function teamDetach(){if(TG){TG.child('state').off();TG.child('board').off();TG.child('claim').off();clearOnline()}TG=null}
+/* 팀 자리 잡기: 비어 있거나 이 기기 자리일 때만(동시에 눌러도 한 기기만 성공) */
+function claimTeam(i,quiet){if(!TG)return;var ref=TG.child('claim/'+i),prev=T.me;
+  var ok=function(){if(prev!=null&&prev!==i)releaseClaim(prev);T.me=i;T.held=true;T.err='';store.set('sg-team',{code:T.code,me:i,at:Date.now()});setOnline();renderTeam(true)};
+  var no=function(){if(T.me===i){T.me=null;clearOnline()}T.err='이미 다른 기기가 고른 팀이에요. 다른 팀을 골라 주세요.';store.set('sg-team',{code:T.code,me:T.me,at:Date.now()});renderTeam(true)};
+  if(!ref.transaction){ok();return}
+  ref.transaction(function(cur){return (!cur||cur===DEVICE)?DEVICE:undefined}).then(function(r){if(r&&r.committed)ok();else no()}).catch(function(){if(!quiet){T.err='팀을 고르지 못했어요. 다시 눌러 주세요.';renderTeam(true)}})}
+function releaseClaim(i){if(!TG||i==null)return;var ref=TG.child('claim/'+i);if(ref.transaction)ref.transaction(function(cur){return cur===DEVICE?null:undefined}).catch(function(){})}
+function teamRecode(msg){if(T.me!=null&&T.held)releaseClaim(T.me);teamDetach();T.code=null;T.me=null;T.S=null;T.held=false;T.err=msg||'';store.del('sg-team');renderTeam(true);setTimeout(function(){var i=$('#t-code');if(i)i.focus()},50)}
 function setOnline(){clearOnline();if(!TG||T.me==null)return;onlineRef=TG.child('online/'+T.me+'/'+DEVICE);onlineRef.onDisconnect().remove();onlineRef.set(true).catch(function(){})}
 function clearOnline(){if(onlineRef){try{onlineRef.onDisconnect().cancel()}catch(e){}onlineRef.remove().catch(function(){});onlineRef=null}}
 function setPres(){setOnline()}
@@ -3486,7 +3522,7 @@ function renderTeam(force){
   var me=(s&&T.me!=null&&s.teams[T.me])?s.teams[T.me]:null;
   var head='<div class="thead wrap">'+(me&&s?avatarHTML(s.teams,T.me,44):'')+'<span class="nm">'+(me?esc(me.name):esc(TH.title))+'</span>'+(me&&me.job?'<span class="jb">'+JOBS[me.job].name+'</span>':'')+'<span class="sp"></span>'+(me?(s&&s.phase!=='lobby'&&s.phase!=='job'?rankBadge(liveRanks(s.teams)[T.me]):'')+'<span class="sc num">'+me.score.toLocaleString('ko-KR')+'<small>'+esc(TH.money)+'</small></span>':'')+'</div>';
   var body=(s&&s.ver&&s.ver!==APP_VER?'<div class="verwarn wrap">⚠️ 칠판과 게임 버전이 달라요 (칠판: '+esc(verLabel(s.ver))+' · 이 아이패드: '+esc(verLabel())+'). <button class="btn" onclick="location.reload()">새로고침</button></div>':'')+teamBody(s,me)+(s&&me?handHTML(s,me):'');
-  var foot='<div class="tfoot wrap"><span class="chip"><span class="dot'+(T.board?' on':'')+'"></span>'+(T.board?'칠판과 연결됨':'칠판 찾는 중')+'</span>'+(T.code?'<span>코드 <b class="num">'+esc(T.code)+'</b></span>':'')+'<span class="vtag">'+verLabel()+'</span><span class="sp"></span>'+(T.code?'<button class="linkbtn" id="t-leave">'+(T.me!=null?'팀 바꾸기':'코드 바꾸기')+'</button>':'<button class="linkbtn" id="t-home">처음 화면으로</button>')+'</div>';
+  var foot='<div class="tfoot wrap"><span class="chip"><span class="dot'+(T.board?' on':'')+'"></span>'+(T.board?'칠판과 연결됨':'칠판 찾는 중')+'</span>'+(T.code?'<span>코드 <b class="num">'+esc(T.code)+'</b></span>':'')+'<span class="vtag">'+verLabel()+'</span><span class="sp"></span>'+(T.code?(T.me!=null?'<button class="linkbtn" id="t-leave">팀 바꾸기</button>':'')+'<button class="linkbtn" id="t-recode">코드 바꾸기</button>':'<button class="linkbtn" id="t-home">처음 화면으로</button>')+'</div>';
   var showMap=s&&me&&TMAP_PHASES.indexOf(s.phase)>=0;
   var keepIds=['t-short-in','t-art-in','t-name-in'],olds=keepIds.map(function(id){var e=$('#'+id);return e?{e:e,f:document.activeElement===e}:null});
   app.innerHTML='<div class="tm" style="--tc:'+(me?me.color:'var(--ink)')+'">'+head+'<div class="tbody wrap">'+(showMap?'<div id="tmap-slot"></div>':'')+body+'</div>'+foot+'</div>';
@@ -3511,13 +3547,17 @@ function mountTeamMap(s){
 function teamBody(s,me){
   if(!T.code||(!s&&T.err&&!TG)){
     return '<div class="hero-msg"><h2>참가 코드 입력</h2><p>칠판 화면 위쪽에 보이는 4자리 숫자예요.</p></div>'+
-      '<form id="t-form" style="display:grid;gap:14px"><input class="codein num" id="t-code" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" aria-label="참가 코드" value="'+esc(T.code||'')+'"><button class="btn big" type="submit">참가하기</button></form>'+(T.err?'<p class="banner">'+esc(T.err)+'</p>':'');
+      '<form id="t-form" style="display:grid;gap:14px"><input class="codein num" id="t-code" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" aria-label="참가 코드" value=""><button class="btn big" type="submit">참가하기</button></form>'+(T.err?'<p class="banner">'+esc(T.err)+'</p>':'');
   }
   if(!s){
-    return '<div class="hero-msg"><h2>칠판을 찾는 중…</h2><p>코드 <b class="num">'+esc(T.code)+'</b>로 칠판 화면을 기다리고 있어요.<br>코드가 맞는지, 칠판 화면이 켜져 있는지 확인해 주세요.</p></div>'+(T.err?'<p class="banner">'+esc(T.err)+'</p>':'');
+      return '<div class="hero-msg"><h2>칠판을 찾는 중…</h2><p>코드 <b class="num">'+esc(T.code)+'</b>로 칠판 화면을 기다리고 있어요.<br>코드가 맞는지, 칠판 화면이 켜져 있는지 확인해 주세요.</p></div>'+(T.err?'<p class="banner">'+esc(T.err)+'</p>':'')+
+        '<button class="btn big" id="t-recode">다른 코드 입력하기</button>';
   }
   if(!me){
-    return '<div class="hero-msg"><h2>우리 팀은?</h2><p>팀을 고르면 이 기기가 그 팀의 조종기가 돼요.</p></div><div class="pickteam">'+s.teams.map(function(t,i){return '<button data-team="'+i+'" style="background:'+t.color+'">'+esc(t.name)+'<small>'+(t.online?'다른 기기도 연결됨':'비어 있음')+'</small></button>'}).join('')+'</div>';
+    var cl=T.claim||{};
+    return '<div class="hero-msg"><h2>우리 팀은?</h2><p>팀을 고르면 이 기기가 그 팀의 조종기가 돼요. 한 팀은 한 기기만 고를 수 있어요.</p></div>'+(T.err?'<p class="banner">'+esc(T.err)+'</p>':'')+
+      '<div class="pickteam">'+s.teams.map(function(t,i){var other=cl[i]&&cl[i]!==DEVICE;return '<button data-team="'+i+'" style="background:'+t.color+'"'+(other?' disabled class="taken"':'')+'>'+esc(t.name)+'<small>'+(other?'🔒 다른 기기가 사용 중':'비어 있음')+'</small></button>'}).join('')+'</div>'+
+      '<p class="recode">코드 <b class="num">'+esc(T.code)+'</b>가 아닌가요? <button class="linkbtn" id="t-recode">코드 다시 입력</button></p>';
   }
   var cur=s.teams[s.cur];var isMe=s.cur===T.me;
   switch(s.phase){
@@ -3558,7 +3598,7 @@ function teamBody(s,me){
       if(ev.kind==='card')return '<div class="hero-msg"><span class="chip">'+esc(s.teams[ev.team].name)+'이 뽑은 카드</span>'+(secretCard(ev.cardId,ev.team,T.me)?cardBack(true):cardFace(ev.cardId,true))+deltasHTML(ev.lines,s.teams)+notesHTML(ev)+'</div>'+miniBoard(s);
       return '<div class="hero-msg"><span class="chip" style="background:var(--gold-soft);color:var(--gold)">'+(ev.kind==='finish'?'완주':esc(ev.title)+' · '+esc(s.teams[ev.team].name))+'</span><h2 style="font-family:var(--body);font-weight:700;font-size:1.6rem">'+esc(ev.text)+'</h2>'+deltasHTML(ev.lines,s.teams)+notesHTML(ev)+infoHTML(ev)+'</div>'+miniBoard(s);
     case 'end':
-      return '<div class="hero-msg" style="padding-block:10px"><h2>게임 종료</h2><p>최종 '+esc(TH.rankTitle)+'</p></div>'+rankingHTML(s.teams);
+      return '<div class="hero-msg" style="padding-block:10px"><h2>게임 종료</h2><p>최종 '+esc(TH.rankTitle)+'</p></div>'+rankingHTML(s.teams)+'<button class="btn big" id="t-recode" style="margin-top:14px">새 게임 코드 입력하기</button>';
   }
   return '';
 }
@@ -3642,7 +3682,8 @@ function bindTeam(){
   if(f){f.onsubmit=function(e){e.preventDefault();var v=($('#t-code').value||'').replace(/\D/g,'');if(v.length!==4){T.err='4자리 숫자를 입력해 주세요.';renderTeam(true);return}T.me=null;teamJoin(v)};var inp=$('#t-code');if(inp&&!T.code)inp.focus()}
   app.onclick=function(e){
     var b=e.target.closest('button');if(!b)return;
-    if(b.dataset.team!=null){T.me=+b.dataset.team;store.set('sg-team',{code:T.code,me:T.me});setOnline();renderTeam(true)}
+    if(b.dataset.team!=null){if(b.disabled)return;claimTeam(+b.dataset.team)}
+    else if(b.id==='t-recode'){teamRecode('')}
     else if(b.dataset.job){if(T.S&&T.S.phase==='job'){act('job',b.dataset.job);T.S.teams[T.me].job=b.dataset.job;renderTeam(true)}}
     else if(b.dataset.char){if(T.S&&T.S.phase==='job'){act('char',b.dataset.char);T.S.teams[T.me].char=b.dataset.char;renderTeam(true)}}
     else if(b.dataset.fork!=null){if(T.S&&T.S.phase==='fork'){act('fork',+b.dataset.fork,T.S.turnId);b.disabled=true;b.style.opacity='.6'}}
@@ -3654,7 +3695,7 @@ function bindTeam(){
     else if(b.dataset.exans!=null){var X=T.S&&T.S.exam;if(!X||X.done)return;var pp=b.dataset.exans.split(':'),kq=+pp[0],av=+pp[1];if(!T.ex||T.ex.id!==X.id)T.ex={id:X.id,loc:[null,null,null],view:-1};if(T.ex.loc[kq]!=null||X.ans[T.me][kq]!=null)return;T.ex.loc[kq]=av;T.ex.view=kq;act('exam',{k:kq,a:av},X.id);renderTeam(true)}
     else if(b.id==='t-exnext'){if(T.ex)T.ex.view=-1;renderTeam(true)}
     else if(b.dataset.ans!=null){var i=+b.dataset.ans;if(!T.S.q||T.sel===i||T.S.q.waitPlay)return;T.sel=i;act('ans',i,T.S.q.id);renderTeam(true)}
-    else if(b.id==='t-leave'){if(T.me!=null){T.me=null;clearOnline();store.set('sg-team',{code:T.code,me:null})}else{teamDetach();T.code=null;T.S=null;T.err='';store.del('sg-team')}renderTeam(true)}
+    else if(b.id==='t-leave'){if(T.me!=null){releaseClaim(T.me);T.me=null;T.held=false;clearOnline();store.set('sg-team',{code:T.code,me:null,at:Date.now()})}else{teamRecode('');return}renderTeam(true)}
     else if(b.id==='t-home'){location.hash=''}
   };
 }
