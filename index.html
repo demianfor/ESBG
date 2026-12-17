@@ -2401,7 +2401,7 @@ function primary(){
 function primaryAction(fromKey){var p=primary();if(!p||(fromKey&&p.key===false))return false;p.fn();return true}
 
 /* 게임 버전: 고칠 때마다 바꿈 (첫 화면·칠판·아이패드에 표시, 칠판과 아이패드 버전이 다르면 아이패드에 새로고침 안내) */
-var APP_VER='2026.12.17-1000';
+var APP_VER='2026.12.17-0930';
 function verLabel(v){v=v||APP_VER;var m=String(v).match(/^(\d+)\.(\d+)\.(\d+)-(\d\d)(\d\d)/);return m?(+m[2])+'월 '+(+m[3])+'일 '+m[4]+':'+m[5]+' 버전':v}
 /* --- 칠판 렌더 --- */
 function renderBar(){var el=$('#bar');if(el)el.innerHTML=barInner()}
@@ -2671,7 +2671,7 @@ function scoresHTML(){
       '<div class="sc num">'+t.score.toLocaleString('ko-KR')+'<small>'+esc(TH.money)+'</small></div></div>';
   }).join('')+(B.conn!=='on'?'<p class="banner">팀 기기 연결이 없어도 칠판에서 캐릭터와 답을 대신 입력해 진행할 수 있어요.</p>':'');
 }
-var WHEEL_POS={x:780,y:350,r:190};   /* 게임판 가운데 큰 룰렛 자리 */
+var WHEEL_POS={x:780,y:345,r:145};   /* 게임판 가운데 큰 룰렛 자리 */
 var DECOR=[
  ['whale',498,330,150],['ship',470,480,125],['submarine',525,175,105,0,1],['dolphin',200,215,92,.95],['lighthouse',572,520,84],
  ['fossil',215,775,80,0,1],['volcano',600,745,70,0,1],['rocks',800,746,62],['tree',1018,665,85],
