@@ -1596,6 +1596,11 @@ function renderRole(){
 var B={S:null,R:null,conn:'wait',online:[],lastN:{},busy:false,timer:null,manual:false,confirmEnd:false,mounted:null,hb:null};
 var S=null;
 
+/* Firebase 정리(2026-12-17): 수업이 끝나도 '새 게임'을 누르지 않아 번호가 쌓이던 문제
+   - 끝난 판·자동 진행 판: 칠판 창을 닫거나 인터넷이 끊기면 Firebase가 알아서 지움(onDisconnect)
+   - 다음에 칠판을 열 때 저장된 판이 끝난 판이면 지움, 새 게임을 시작하면 이어 하지 않은 예전 판 지움 */
+function fbDrop(code){try{var dd=getDB();if(dd&&code)dd.ref('games/'+code).remove().catch(function(){})}catch(e){}}
+function fbAutoDrop(){try{if(G&&S&&(S.phase==='end'||S.sim))G.onDisconnect().remove()}catch(e){}}
 function newGame(){
   var old=S;
   S={v:6,code:String(1000+Math.floor(Math.random()*9000)),phase:'lobby',teamCount:old?Math.min(4,old.teamCount):4,rv:2,maxRounds:old&&old.rv===2?old.maxRounds:17,qTime:old?old.qTime:20,playPct:old&&old.playPct!=null?old.playPct:50,playOff:old&&old.playOff?old.playOff:{},qStat:{l:0,p:0},catUsed:{},playMode:old&&old.playMode?old.playMode:'short',
@@ -1606,6 +1611,7 @@ function startBoard(){
     var saved=store.get('sg-board');
     newGame();
     B.saved=(saved&&saved.v===6&&saved.phase!=='lobby'&&saved.phase!=='end')?saved:null;
+    if(saved&&saved.code&&(saved.phase==='end'||saved.sim))setTimeout(function(){fbDrop(saved.code)},1500);   /* 끝난 판·자동 진행 판은 이어 하지 않으니 Firebase에서 지움 */
     if(saved&&saved.v===6&&saved.phase==='lobby'&&saved.code){S=saved}
   }
   B.mounted=null;renderBoard();boardConnect();
@@ -1636,7 +1642,7 @@ function boardConnect(){
   if(G&&joinedCode===S.code)return;
   boardDetach();
   joinedCode=S.code;G=d.ref('games/'+S.code);B.lastState=null;
-  var bref=G.child('board');bref.onDisconnect().remove();bref.set(true).catch(function(){});
+  var bref=G.child('board');bref.onDisconnect().remove();bref.set(true).catch(function(){});fbAutoDrop();
   G.child('acts').on('value',function(snap){var v=snap.val()||{};Object.keys(v).forEach(function(k){var a=v[k];if(a&&typeof a.n==='number'&&B.lastN[k]!==a.n){B.lastN[k]=a.n;onAct(+k,a)}})});
   G.child('online').on('value',function(snap){
     var v=snap.val()||{},online=[];Object.keys(v).forEach(function(k){if(v[k])online[+k]=true});
@@ -1647,7 +1653,7 @@ function boardConnect(){
   if(!boardWatching){boardWatching=true;connWatch.push(function(c){
     if(location.hash!=='#board')return;
     var n=c?'on':'wait';if(n!==B.conn){B.conn=n;renderBar();if(S&&S.phase==='lobby')updateLobby()}
-    if(c&&G){G.child('board').onDisconnect().remove();G.child('board').set(true).catch(function(){});B.lastState=null;broadcast()}
+    if(c&&G){G.child('board').onDisconnect().remove();G.child('board').set(true).catch(function(){});fbAutoDrop();B.lastState=null;broadcast()}
   })}
   broadcast();
 }
@@ -1806,7 +1812,7 @@ function sfxWatch(){
   if(N.phase==='end'&&P.phase!=='end'){SFX.fanfare();confetti(160)}
 }
 /* ===== 자동 진행(미리 보기): 칠판이 팀 대신 룰렛·갈림길·답·로또를 골라 저절로 진행 ===== */
-function simStart(){clearInterval(B.simTimer);B.simKey='';B.simNext=0;B.simTimer=setInterval(function(){try{simTick()}catch(e){}},250)}
+function simStart(){fbAutoDrop();clearInterval(B.simTimer);B.simKey='';B.simNext=0;B.simTimer=setInterval(function(){try{simTick()}catch(e){}},250)}
 function simHold(key,ms){if(B.simKey!==key){B.simKey=key;B.simNext=Date.now()+ms/((S.sim&&S.sim.speed)||1);return true}return Date.now()<B.simNext}
 function simTick(){
   if(!S||!S.sim||location.hash!=='#board'){clearInterval(B.simTimer);return}
@@ -1857,6 +1863,7 @@ function onAct(t,a){
 
 /* --- 게임 진행 --- */
 function startGame(){
+  if(B.saved&&B.saved.code&&B.saved.code!==S.code){fbDrop(B.saved.code);B.saved=null}
   S.teams=S.names.slice(0,S.teamCount).map(function(n,i){return {name:(n||'').trim()||def(i),color:TC[i],job:null,score:0,pos:'S',trail:[],done:false,rank:0,hand:[],salary:null}});
   S.phase='job';S.cur=0;S.round=1;S.turnId=0;S.used={};S.qStat={l:0,p:0};S.catUsed={};S.startedAt=Date.now();S.finishCount=0;S.q=null;S.ev=null;S.dice=null;S.deck=null;S.evDeck=null;S.spSeen={};S.spMiss=0;S.toast=null;S.twice=false;S.exam=null;
   commit();
@@ -2381,7 +2388,7 @@ function moreOverlay(){
 function endGame(){clearInterval(B.timer);
   try{if(S.startedAt&&!S.sim){var mins=(Date.now()-S.startedAt)/60000,turns=S.teams.length*Math.min(S.round,S.maxRounds);
     if(mins>=5&&turns>0){var m=mins/turns,old=paceNow();store.set('sg-pace',{m:old?(old.m+m)/2:m,n:(old?old.n:0)+1,last:Math.round(mins)})}}}catch(e){}
-  S.round=Math.min(S.round,S.maxRounds);S.phase='end';S.q=null;S.dice=null;S.ev=null;commit()}
+  S.round=Math.min(S.round,S.maxRounds);S.phase='end';S.q=null;S.dice=null;S.ev=null;commit();fbAutoDrop()}
 
 /* 칠판의 큰 버튼(키보드·프레젠터 리모컨 → 와 같음) */
 function primary(){
@@ -2401,7 +2408,7 @@ function primary(){
 function primaryAction(fromKey){var p=primary();if(!p||(fromKey&&p.key===false))return false;p.fn();return true}
 
 /* 게임 버전: 고칠 때마다 바꿈 (첫 화면·칠판·아이패드에 표시, 칠판과 아이패드 버전이 다르면 아이패드에 새로고침 안내) */
-var APP_VER='2026.12.17-0930';
+var APP_VER='2026.12.17-1000';
 function verLabel(v){v=v||APP_VER;var m=String(v).match(/^(\d+)\.(\d+)\.(\d+)-(\d\d)(\d\d)/);return m?(+m[2])+'월 '+(+m[3])+'일 '+m[4]+':'+m[5]+' 버전':v}
 /* --- 칠판 렌더 --- */
 function renderBar(){var el=$('#bar');if(el)el.innerHTML=barInner()}
