@@ -1600,7 +1600,10 @@ var S=null;
    - 끝난 판·자동 진행 판: 칠판 창을 닫거나 인터넷이 끊기면 Firebase가 알아서 지움(onDisconnect)
    - 다음에 칠판을 열 때 저장된 판이 끝난 판이면 지움, 새 게임을 시작하면 이어 하지 않은 예전 판 지움 */
 function fbDrop(code){try{var dd=getDB();if(dd&&code)dd.ref('games/'+code).remove().catch(function(){})}catch(e){}}
-function fbAutoDrop(){try{if(G&&S&&(S.phase==='end'||S.sim))G.onDisconnect().remove()}catch(e){}}
+function fbAutoDrop(){try{if(!G||!S)return;
+  if(S.phase==='lobby'||S.phase==='end'||S.sim)G.onDisconnect().remove();   /* 대기실(아직 시작 안 함)·끝난 판·자동 진행 판: 창을 닫거나 새로고침하면 지움 */
+  else{G.onDisconnect().cancel();G.child('board').onDisconnect().remove()}   /* 진행 중인 판: 남겨 둠(이어 하기) */
+}catch(e){}}
 function newGame(){
   var old=S;
   S={v:6,code:String(1000+Math.floor(Math.random()*9000)),phase:'lobby',teamCount:old?Math.min(4,old.teamCount):4,rv:2,maxRounds:old&&old.rv===2?old.maxRounds:17,qTime:old?old.qTime:20,playPct:old&&old.playPct!=null?old.playPct:50,playOff:old&&old.playOff?old.playOff:{},qStat:{l:0,p:0},catUsed:{},playMode:old&&old.playMode?old.playMode:'short',
@@ -1624,7 +1627,8 @@ function startBoard(){
   };
 }
 function resumeSaved(){
-  S=B.saved;B.saved=null;B.busy=false;if(S.sim)setTimeout(simStart,500);
+  var lc=S&&S.phase==='lobby'?S.code:null;   /* 이어 하면 방금 만든 빈 대기실 번호는 지움 */
+  S=B.saved;B.saved=null;if(lc&&lc!==S.code)fbDrop(lc);B.busy=false;if(S.sim)setTimeout(simStart,500);
   B.mounted=null;rejoin();
   if(S.phase==='rolling'){S.phase='turn';S.dice=null}
   if(S.phase==='exam'){S.exam.done=false;examFinish()}
@@ -1865,7 +1869,7 @@ function onAct(t,a){
 function startGame(){
   if(B.saved&&B.saved.code&&B.saved.code!==S.code){fbDrop(B.saved.code);B.saved=null}
   S.teams=S.names.slice(0,S.teamCount).map(function(n,i){return {name:(n||'').trim()||def(i),color:TC[i],job:null,score:0,pos:'S',trail:[],done:false,rank:0,hand:[],salary:null}});
-  S.phase='job';S.cur=0;S.round=1;S.turnId=0;S.used={};S.qStat={l:0,p:0};S.catUsed={};S.startedAt=Date.now();S.finishCount=0;S.q=null;S.ev=null;S.dice=null;S.deck=null;S.evDeck=null;S.spSeen={};S.spMiss=0;S.toast=null;S.twice=false;S.exam=null;
+  S.phase='job';setTimeout(fbAutoDrop,0);S.cur=0;S.round=1;S.turnId=0;S.used={};S.qStat={l:0,p:0};S.catUsed={};S.startedAt=Date.now();S.finishCount=0;S.q=null;S.ev=null;S.dice=null;S.deck=null;S.evDeck=null;S.spSeen={};S.spMiss=0;S.toast=null;S.twice=false;S.exam=null;
   commit();
 }
 var jobTimer=null;
@@ -2408,7 +2412,7 @@ function primary(){
 function primaryAction(fromKey){var p=primary();if(!p||(fromKey&&p.key===false))return false;p.fn();return true}
 
 /* 게임 버전: 고칠 때마다 바꿈 (첫 화면·칠판·아이패드에 표시, 칠판과 아이패드 버전이 다르면 아이패드에 새로고침 안내) */
-var APP_VER='2026.12.17-1000';
+var APP_VER='2026.12.17-1005';
 function verLabel(v){v=v||APP_VER;var m=String(v).match(/^(\d+)\.(\d+)\.(\d+)-(\d\d)(\d\d)/);return m?(+m[2])+'월 '+(+m[3])+'일 '+m[4]+':'+m[5]+' 버전':v}
 /* --- 칠판 렌더 --- */
 function renderBar(){var el=$('#bar');if(el)el.innerHTML=barInner()}
