@@ -14,11 +14,14 @@ main{display:grid;grid-template-columns:1fr 300px;gap:16px;padding:16px;max-widt
 .layer{position:absolute;inset:0;transform-style:preserve-3d;pointer-events:none}
 .shadow{position:absolute;left:0;top:0;width:var(--s);height:calc(var(--s)*.5);margin:calc(var(--s)*-.25) 0 0 calc(var(--s)*-.5);border-radius:50%;background:radial-gradient(rgba(0,0,0,.42),rgba(0,0,0,0) 70%);will-change:transform,opacity}
 .die{position:absolute;left:0;top:0;width:var(--s);height:var(--s);margin:calc(var(--s)*-.5) 0 0 calc(var(--s)*-.5);transform-style:preserve-3d;will-change:transform}
-.face{position:absolute;inset:0;border-radius:18%;background:linear-gradient(145deg,#fff,#EDEFF2);box-shadow:inset 0 0 0 2px #CBD2D8,inset -6px -8px 14px rgba(0,0,0,.08);display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);padding:14%;backface-visibility:hidden}
-.face i{width:72%;height:72%;margin:auto;border-radius:50%;background:radial-gradient(circle at 35% 35%,#4A5560,#14212B 70%);visibility:hidden}
-.face.v1 i{background:radial-gradient(circle at 35% 35%,#F06A5E,#C0261C 70%)}
-.face.v1 i{width:95%;height:95%}
-.die.gold .face{background:linear-gradient(145deg,#FFF6CF,#F5D76E);box-shadow:inset 0 0 0 2px #D4A514}
+.die{--c:#D9382E}
+/* 투명 주사위: 면은 팀 색 반투명, 뒤쪽 면이 비쳐 보이게(backface 보이기), 눈은 흰색 불투명 */
+.face{position:absolute;inset:0;border-radius:16%;display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);padding:14%;
+  background:linear-gradient(150deg,var(--c1) 0%,var(--c2) 55%,var(--c3) 100%);
+  box-shadow:inset 0 0 0 2px var(--ce),inset 0 0 18px var(--c2);backface-visibility:visible}
+.face::after{content:"";position:absolute;left:8%;top:6%;width:55%;height:28%;border-radius:50%;background:linear-gradient(rgba(255,255,255,.75),rgba(255,255,255,0));transform:rotate(-12deg);pointer-events:none}
+.face i{width:70%;height:70%;margin:auto;border-radius:50%;background:radial-gradient(circle at 38% 35%,#fff 0 45%,#E9EEF2 75%);box-shadow:0 1px 2px rgba(0,0,0,.35);visibility:hidden}
+.face.v1 i{width:92%;height:92%}
 .res{position:absolute;left:48.7%;top:60%;transform:translate(-50%,-50%) scale(.6);opacity:0;background:#fff;border-radius:22px;padding:14px 26px;font-size:2.2rem;font-weight:800;box-shadow:0 10px 30px rgba(20,33,43,.25);pointer-events:none;transition:transform .35s cubic-bezier(.2,.9,.3,1.4),opacity .25s;white-space:nowrap}
 .res.on{opacity:1;transform:translate(-50%,-50%) scale(1)}
 .res b{font-size:3.2rem;color:#D9382E;margin-right:4px}
@@ -49,6 +52,9 @@ main{display:grid;grid-template-columns:1fr 300px;gap:16px;padding:16px;max-widt
  <div class="card"><h2>방식</h2>
   <div class="row" id="mode"><button class="chipb on" data-m="two">두 번 누르기 (흔들기 → 던지기)</button><button class="chipb" data-m="one">한 번 누르기 (바로 던지기)</button></div>
  </div>
+ <div class="card"><h2>팀 색</h2>
+  <div class="row" id="team"><button class="chipb on" data-t="#D9382E" style="box-shadow:inset 0 0 0 3px #D9382E">1팀</button><button class="chipb" data-t="#E8810F" style="box-shadow:inset 0 0 0 3px #E8810F">2팀</button><button class="chipb" data-t="#B38900" style="box-shadow:inset 0 0 0 3px #B38900">3팀</button><button class="chipb" data-t="#2B9348" style="box-shadow:inset 0 0 0 3px #2B9348">4팀</button></div>
+ </div>
  <div class="card"><h2>주사위 개수</h2>
   <div class="row" id="cnt"><button class="chipb on" data-c="1">1개</button><button class="chipb" data-c="2">2개 ('주사위 두 번' 카드: 큰 수)</button></div>
  </div>
@@ -63,15 +69,17 @@ main{display:grid;grid-template-columns:1fr 300px;gap:16px;padding:16px;max-widt
 (function(){
 var stage=document.getElementById('stage'),layer=document.getElementById('layer'),res=document.getElementById('res'),btn=document.getElementById('btn'),logEl=document.getElementById('log');
 var CX=.487,CY=.385;   /* 게임판 가운데(예전 룰렛 자리) */
-var opt={mode:'two',cnt:1,end:'rand',snd:true};
+var opt={mode:'two',cnt:1,end:'rand',snd:true,team:'#D9382E'};
 var PIPS={1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]};
 /* 앞면(+Z)에 v가 오게 하는 회전 [x,y] — 마주 보는 면의 합은 7 */
 var FACE_ROT={1:[0,0],6:[0,180],3:[0,-90],4:[0,90],2:[-90,0],5:[90,0]};
 var FACE_TF={1:'rotateY(0deg)',6:'rotateY(180deg)',3:'rotateY(90deg)',4:'rotateY(-90deg)',2:'rotateX(90deg)',5:'rotateX(-90deg)'};
+function tint(d,hex){var n=parseInt(hex.slice(1),16),r=n>>16&255,g=n>>8&255,b=n&255,m=function(a,w){return 'rgba('+Math.round(r+(255-r)*w)+','+Math.round(g+(255-g)*w)+','+Math.round(b+(255-b)*w)+','+a+')'};
+  d.style.setProperty('--c1',m(.45,.45));d.style.setProperty('--c2',m(.55,.05));d.style.setProperty('--c3',m(.75,0));d.style.setProperty('--ce',m(.95,.35))}
 function sz(){return Math.max(56,Math.min(110,stage.clientWidth*.07))}
 function makeDie(){
   var s=sz(),sh=document.createElement('div'),d=document.createElement('div');
-  sh.className='shadow';d.className='die';sh.style.setProperty('--s',s+'px');d.style.setProperty('--s',s+'px');
+  sh.className='shadow';d.className='die';tint(d,opt.team);sh.style.setProperty('--s',s+'px');d.style.setProperty('--s',s+'px');
   for(var v=1;v<=6;v++){var f=document.createElement('div');f.className='face v'+v;f.style.transform=FACE_TF[v]+' translateZ('+(s/2)+'px)';
     for(var k=0;k<9;k++){var i=document.createElement('i');if(PIPS[v].indexOf(k)>=0)i.style.visibility='visible';f.appendChild(i)}d.appendChild(f)}
   layer.appendChild(sh);layer.appendChild(d);return {el:d,sh:sh,s:s,x:0,y:0,z:0,rx:0,ry:0,rz:0}
@@ -82,14 +90,27 @@ function put(D){
 }
 /* ---- 소리 (파일 없이) ---- */
 var AC=null;function ac(){if(!opt.snd)return null;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume().catch(function(){})}catch(e){AC=null}return AC}
-function noise(dur,freq,q,vol,t0){var a=ac();if(!a)return;var t=a.currentTime+(t0||0),n=Math.floor(a.sampleRate*dur),buf=a.createBuffer(1,n,a.sampleRate),d=buf.getChannelData(0);for(var i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/n,3);
-  var s=a.createBufferSource();s.buffer=buf;var f=a.createBiquadFilter();f.type='bandpass';f.frequency.value=freq;f.Q.value=q;var g=a.createGain();g.gain.value=vol;s.connect(f);f.connect(g);g.connect(a.destination);s.start(t)}
-function tone(fr,dur,vol,type,t0,slide){var a=ac();if(!a)return;var t=a.currentTime+(t0||0),o=a.createOscillator(),g=a.createGain();o.type=type||'sine';o.frequency.setValueAtTime(fr,t);if(slide)o.frequency.exponentialRampToValueAtTime(slide,t+dur);g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);o.connect(g);g.connect(a.destination);o.start(t);o.stop(t+dur+.02)}
-function rattle(){for(var i=0;i<3;i++)noise(.05,2400+Math.random()*1600,4,.35,i*.035)}
-function thud(p){tone(120+Math.random()*30,.16,.5*p,'sine',0,60);noise(.06,1800,2,.4*p)}
-function tok(){tone(900,.06,.25,'triangle');tone(600,.09,.2,'sine',.05)}
-function fanfare(){[523,659,784,1047].forEach(function(f,i){tone(f,.25,.18,'triangle',i*.09)})}
-function sad(){tone(392,.25,.18,'triangle',0);tone(311,.4,.18,'triangle',.22)}
+var NB=null;function nbuf(a){if(NB)return NB;var n=Math.floor(a.sampleRate*.03);NB=a.createBuffer(1,n,a.sampleRate);var d=NB.getChannelData(0);for(var i=0;i<n;i++)d[i]=Math.random()*2-1;return NB}
+var BUS=null;function bus(a){if(BUS)return BUS;var c=a.createDynamicsCompressor();c.threshold.value=-18;c.ratio.value=6;var g=a.createGain();g.gain.value=.9;c.connect(g);g.connect(a.destination);BUS=c;return BUS}
+/* 딱: 아주 짧은 잡음(1~4ms) + 플라스틱 몸통의 높은 울림(공명 필터, 20~60ms) */
+function click(vol,t0,bright){var a=ac();if(!a)return;var t=a.currentTime+(t0||0),o=bus(a);
+  var s=a.createBufferSource();s.buffer=nbuf(a);s.playbackRate.value=.8+Math.random()*.5;
+  var hp=a.createBiquadFilter();hp.type='highpass';hp.frequency.value=1800+(bright||0)*1500;
+  var g=a.createGain();g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0005,t+.004+Math.random()*.004);
+  s.connect(hp);hp.connect(g);g.connect(o);s.start(t);s.stop(t+.03);
+  var r=a.createBiquadFilter();r.type='bandpass';r.frequency.value=2600+Math.random()*2400+(bright||0)*1200;r.Q.value=18+Math.random()*10;
+  var g2=a.createGain();g2.gain.setValueAtTime(vol*.9,t);g2.gain.exponentialRampToValueAtTime(.0005,t+.02+Math.random()*.035);
+  s.connect(r);r.connect(g2);g2.connect(o)}
+/* 손안에서 흔들기: 주사위끼리·손에 부딪히는 잔 소리 여러 번 */
+function rattle(){var n=3+Math.floor(Math.random()*4);for(var i=0;i<n;i++)click(.12+Math.random()*.25,i*(.012+Math.random()*.03),.6)}
+/* 바닥에 떨어질 때: 딱 + 바로 뒤 작은 따닥 */
+function thud(p){click(.9*p,0,0);click(.35*p,.012+Math.random()*.02,.3);if(Math.random()<.6)click(.18*p,.05+Math.random()*.04,.5)}
+/* 바닥을 구를 때: 모서리가 닿는 짧은 똑똑똑(점점 느려짐) */
+function tumble(vol,dur){var t=0,gap=.045;while(t<dur){click(vol*(1-t/dur*.6),t,.2);t+=gap;gap*=1.18}}
+function tok(){click(.25,0,.1);click(.12,.06,.4)}
+function tone(fr,dur,vol,type,t0){var a=ac();if(!a)return;var t=a.currentTime+(t0||0),o=a.createOscillator(),g=a.createGain();o.type=type||'sine';o.frequency.setValueAtTime(fr,t);g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);o.connect(g);g.connect(a.destination);o.start(t);o.stop(t+dur+.02)}
+function fanfare(){[523,659,784,1047].forEach(function(f,i){tone(f,.25,.16,'triangle',i*.09)})}
+function sad(){tone(392,.25,.15,'triangle',0);tone(311,.4,.15,'triangle',.22)}
 /* ---- 상태 ---- */
 var dice=[],state='idle',shakeT=null,autoT=null,anim=null;
 function clearDice(){layer.innerHTML='';dice=[]}
@@ -102,7 +123,7 @@ function startShake(){
   var t0=performance.now(),lastR=0;
   (function loop(now){if(state!=='shake')return;var t=(now-t0)/1000;
     dice.forEach(function(D,i){var ph=t*9+i*1.7;D.z=Math.abs(Math.sin(ph))*28*D.s/80;D.x=W()*CX+(i-(opt.cnt-1)/2)*D.s*1.3+Math.sin(t*13+i)*6;D.rx+=rnd(4,9);D.ry+=rnd(3,8);D.rz+=rnd(-4,4);put(D)});
-    if(now-lastR>170){rattle();lastR=now}
+    if(now-lastR>110+Math.random()*120){rattle();lastR=now}
     anim=requestAnimationFrame(loop)})(t0);
   var left=5;document.getElementById('hint').textContent='흔드는 중… 다시 누르면 던져요! ('+left+'초 뒤 자동)';
   clearInterval(autoT);autoT=setInterval(function(){left--;if(state!=='shake'){clearInterval(autoT);return}if(left<=0){clearInterval(autoT);throwDice()}else document.getElementById('hint').textContent='흔드는 중… 다시 누르면 던져요! ('+left+'초 뒤 자동)'},1000)
@@ -133,7 +154,7 @@ function throwDice(){
       else{D.x=sx+(ex-sx)*p;D.y=sy+(ey-sy)*p}
       /* 통통 튀기: 횟수만큼, 점점 낮게 */
       var seg=t*bounces,k=Math.floor(seg),fpart=seg-k,amp=h0*Math.pow(.45,k);D.z=k<bounces?Math.sin(fpart*Math.PI)*amp:0;
-      if(k>hitN&&k<=bounces){hitN=k;thud(Math.pow(.6,k-1))}
+      if(k>hitN&&k<=bounces){hitN=k;thud(Math.pow(.6,k-1));if(k===bounces&&i===0)tumble(.22,.35)}
       D.rx=rx0+(fr[0]-rx0)*p;D.ry=ry0+(fr[1]-ry0)*p;D.rz=rz0+(yaw-rz0)*p;
       put(D);
       if(t<1)requestAnimationFrame(step);else finishDie(D,v,yaw,endKind,function(){if(++done===dice.length)showResult(results,endKind)})
@@ -167,8 +188,9 @@ function press(){ac();if(state==='roll')return;if(opt.mode==='one'){throwDice();
 btn.addEventListener('click',press);
 document.addEventListener('keydown',function(e){if(e.code==='Space'||e.key==='ArrowRight'){e.preventDefault();press()}});
 function chips(id,key,cast){document.getElementById(id).addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;[].forEach.call(this.children,function(c){c.classList.toggle('on',c===b)});opt[key]=cast(b.dataset[Object.keys(b.dataset)[0]]);
+  if(key==='team')[].forEach.call(document.querySelectorAll('.die'),function(d){tint(d,opt.team)});
   if(key==='mode'||key==='cnt'){cancelAnimationFrame(anim);clearInterval(autoT);if(state!=='roll'){state='idle';clearDice();res.classList.remove('on');btn.classList.remove('shake');btn.textContent=opt.mode==='two'?'🎲 주사위 잡기':'🎲 주사위 던지기'}}})}
-chips('mode','mode',String);chips('cnt','cnt',Number);chips('end','end',String);chips('snd','snd',function(v){return v==='1'});
+chips('team','team',String);chips('mode','mode',String);chips('cnt','cnt',Number);chips('end','end',String);chips('snd','snd',function(v){return v==='1'});
 /* 처음: 가운데에 주사위 하나 놓아 두기 */
 (function(){var D=makeDie();D.x=W()*CX;D.y=H()*CY;D.rz=-12;put(D);dice.push(D)})();
 window.addEventListener('resize',function(){if(state==='idle'){clearDice();var D=makeDie();D.x=W()*CX;D.y=H()*CY;put(D);dice.push(D)}});
