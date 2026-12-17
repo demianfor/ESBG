@@ -427,6 +427,40 @@ button.hcard.can{background:#1C6FD1;color:#fff;box-shadow:none}
 .names{display:grid;gap:8px}
 .nrow{display:grid;grid-template-columns:14px 1fr auto;gap:10px;align-items:center}
 .nrow input{padding:8px 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);min-width:0}
+/* 대기실(2026-12-17 13:00): 첫 화면과 같은 게임판을 옅게 깔고, 왼쪽 '출발선' 카드는 남색 + 코드 숫자는 게임판 칸 같은 흰 타일 */
+.lobbybd{position:relative;background:#C4DC93}
+.lobby-bg{position:absolute;inset:0;z-index:0;overflow:hidden}.lobby-bg svg{width:100%;height:100%;display:block}
+.lobby-bg::after{content:"";position:absolute;inset:0;background:rgba(236,240,242,.8)}
+.lobbybd>.bar,.lobbybd>.lobby{position:relative;z-index:1}
+.lcol{display:grid;gap:16px;align-content:start}
+#l-saved:empty,#l-conn:empty{display:none}
+.lobbybd .panel{box-shadow:0 1px 0 rgba(20,33,43,.06),0 10px 30px rgba(20,33,43,.10)}
+.panel.join{background:#17304A;background:radial-gradient(120% 90% at 0% 0%,#22466A 0,#17304A 55%,#122538 100%);color:#fff;gap:18px}
+.jhead{font-weight:700;font-size:1.05rem;color:#BFD6E6}
+.join .bigcode{display:flex;gap:12px;letter-spacing:0}
+.join .bigcode i{font-style:normal;display:grid;place-items:center;width:1.05em;height:1.3em;font-size:clamp(3.2rem,6vw,5.4rem);line-height:1;border-radius:16px;background:#fff;color:var(--ink);box-shadow:inset 0 -6px 0 #D7DFE5,0 7px 0 rgba(0,0,0,.35)}
+.join .qrbox{color:#BFD6E6}.join .qrbox svg{box-shadow:0 0 0 6px #fff;border-radius:6px}
+.join .steps{padding-left:0;list-style:none;counter-reset:st;gap:12px}
+.join .steps li{counter-increment:st;display:grid;grid-template-columns:34px 1fr;gap:12px;align-items:center;color:#E3EDF4}
+.join .steps li::before{content:counter(st);display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:#fff;color:var(--ink);font-family:var(--display);font-size:1.15rem}
+.join .steps b{color:#fff}
+.joinrow{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding-top:16px;border-top:1px solid rgba(255,255,255,.14)}
+.jt{display:grid;gap:0;padding:8px 16px 8px 14px;border-radius:14px;border:2px dashed rgba(255,255,255,.35);color:#9FB7C7;min-width:92px;transition:background .2s}
+.jt b{font-size:1.05rem;color:#DCE6EE}.jt small{font-size:.78rem;font-weight:700}
+.jt.on{border:2px solid var(--tc);background:var(--tc);color:#fff;box-shadow:0 4px 0 rgba(0,0,0,.3)}.jt.on b{color:#fff}
+.jcount{margin-left:auto;font-weight:700;color:#BFD6E6}
+.join .banner{margin-top:0}.join .note{color:var(--ink)}
+.panel.files{padding:8px}.panel.files .more{box-shadow:none}
+.setp .field>span{color:var(--ink);font-size:.92rem}
+.setp .seg{background:#F4F7F9}
+.setp .seg button.sel{background:var(--ink);color:#fff;box-shadow:0 3px 0 #000}
+.setp .nrow{grid-template-columns:34px 1fr auto}
+.setp .nrow .tc{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;color:#fff;font-family:var(--display);font-size:1.1rem;box-shadow:0 3px 0 rgba(20,33,43,.25)}
+.setp .nrow input{padding:10px 14px;font-weight:700;font-size:1.05rem}
+.npill{font-size:.8rem;font-weight:700;padding:4px 10px;border-radius:999px;background:var(--wash);color:var(--muted);min-width:4.2em;text-align:center}
+.npill.on{background:var(--good-soft);color:var(--good)}
+.startbar #b-start{box-shadow:0 7px 0 #000;gap:12px}
+.startbar #b-start:active{transform:translateY(5px);box-shadow:0 2px 0 #000}
 .stepper{display:inline-flex;align-items:center;gap:12px}
 .stepper b{font-family:var(--display);font-weight:400;font-size:1.6rem;min-width:1.4em;text-align:center}
 .stepper button{width:40px;height:40px;border-radius:10px;box-shadow:inset 0 0 0 1.5px var(--line);font-weight:700;font-size:1.2rem}
@@ -571,7 +605,7 @@ var DEFAULT_THEME={
  "titleA": "지구",
  "titleB": "한 판",
  "subject": "지구시스템과학",
- "subtitle": "지구시스템과학 팀 보드게임 · 신입 연구원에서 은퇴까지, 문제를 풀며 연구 업적을 쌓아요",
+ "subtitle": "신입 연구원에서 은퇴까지, 문제를 풀며 연구 업적을 쌓아요",
  "jobs": [
   {
    "name": "지질학자",
@@ -2613,7 +2647,7 @@ function primary(){
 function primaryAction(fromKey){var p=primary();if(!p||(fromKey&&p.key===false))return false;p.fn();return true}
 
 /* 게임 버전: 고칠 때마다 바꿈 (첫 화면·칠판·아이패드에 표시, 칠판과 아이패드 버전이 다르면 아이패드에 새로고침 안내) */
-var APP_VER='2026.12.17-1230';
+var APP_VER='2026.12.17-1300';
 function verLabel(v){v=v||APP_VER;var m=String(v).match(/^(\d+)\.(\d+)\.(\d+)-(\d\d)(\d\d)/);return m?(+m[2])+'월 '+(+m[3])+'일 '+m[4]+':'+m[5]+' 버전':v}
 /* --- 칠판 렌더 --- */
 function renderBar(){var el=$('#bar');if(el)el.innerHTML=barInner()}
@@ -3245,30 +3279,34 @@ function showQRModal(){if(!S||!S.code)return;var old=document.getElementById('qr
   box.onclick=function(){box.remove()};document.body.appendChild(box)}
 /* --- 대기실 --- */
 function mountLobby(){
-  app.innerHTML='<div class="bd"><div class="bar wrap" id="bar"></div><div class="lobby wrap">'+
-   '<section class="panel"><span class="chip" style="justify-self:start">팀 기기에서 입력할 참가 코드</span><div class="codeqr"><div class="bigcode num" id="l-code"></div><div class="qrbox"><div id="l-qr"></div><small>📱 아이패드 카메라로 찍으면<br>코드 없이 바로 참가!</small></div></div>'+
-   '<ol class="steps"><li>팀 아이패드에서 이 페이지 주소를 열고 <b>팀으로 참가</b>를 누르세요.</li><li>위의 <b>4자리 코드</b>를 넣고 자기 팀을 고르세요.</li><li>오른쪽에서 팀 기기 연결을 확인한 뒤 <b>게임 시작</b>!</li></ol>'+
-   '<div id="l-saved"></div><div id="l-conn"></div>'+
+  var lbg='';try{var kp=S;S={teams:[],cur:-1,phase:'x'};try{lbg=mapSVG(true).replace('<svg ','<svg preserveAspectRatio="xMidYMid slice" aria-hidden="true" ')}finally{S=kp}}catch(e){}
+  app.innerHTML='<div class="bd lobbybd"><div class="lobby-bg">'+lbg+'</div><div class="bar wrap" id="bar"></div><div class="lobby wrap"><div class="lcol">'+
+   '<section class="panel join"><p class="jhead">아이패드에서 이 코드를 넣어요</p><div class="codeqr"><div class="bigcode num" id="l-code"></div><div class="qrbox"><div id="l-qr"></div><small>아이패드 카메라로 찍으면<br>코드 없이 바로 참가!</small></div></div>'+
+   '<ol class="steps"><li><span>팀 아이패드에서 이 페이지 주소를 열고 <b>팀으로 참가</b>를 누르세요.</span></li><li><span>위의 <b>4자리 코드</b>를 넣고 자기 팀을 고르세요.</span></li><li><span>모든 팀이 연결되면 <b>게임 시작</b>!</span></li></ol>'+
+   '<div class="joinrow" id="l-join"></div>'+
+   '<div id="l-saved"></div><div id="l-conn"></div></section>'+
+   '<section class="panel files">'+
    '<details class="more"'+(store.get('sg-lxmsg')||store.get('sg-pxmsg')?' open':'')+'><summary>문제 파일 · 교과 세트 바꾸기 <small>엑셀로 문제를 더하거나 바꿀 때만</small></summary><div class="morein">'+
    '<div class="setbox"><b>교과 세트</b><span id="l-setinfo"></span><div class="row"><label class="btn ghost" for="l-setfile" style="cursor:pointer">세트 파일 불러오기</label><input type="file" id="l-setfile" accept=".json,application/json" hidden>'+(SET?'<button class="linkbtn" id="b-setreset">기본 세트로 되돌리기</button>':'')+'</div><span id="l-seterr" style="color:var(--bad);font-weight:700"></span></div>'+
    '<p style="margin:0;display:flex;gap:16px;flex-wrap:wrap"><a href="#bank" target="_blank" class="linkbtn">📋 나올 수 있는 문제 목록 보기 (새 탭)</a><a href="#fx" target="_blank" class="linkbtn">✨ 효과음·연출 미리 보기 (새 탭)</a></p>'+
    '<div class="setbox"><b>학습 문제 파일 (엑셀)</b><span id="l-lxinfo"></span><div class="row"><label class="btn ghost" for="l-lxrep" style="cursor:pointer">파일 문제로 바꾸기</label><input type="file" id="l-lxrep" accept=".xlsx,.xls,.csv" hidden><label class="btn ghost" for="l-lxadd" style="cursor:pointer">파일 문제 더하기</label><input type="file" id="l-lxadd" accept=".xlsx,.xls,.csv" hidden>'+(LEARNX?'<button class="linkbtn" id="b-lxclear">불러온 학습 문제 지우기</button>':'')+'</div><span id="l-lxmsg" class="pxmsg"></span></div>'+
-   '<div class="setbox"><b>놀이 문제 파일 (엑셀)</b><span id="l-pxinfo"></span><div class="row"><label class="btn ghost" for="l-pxfile" style="cursor:pointer">놀이 문제 불러오기</label><input type="file" id="l-pxfile" accept=".xlsx,.xls,.csv" hidden>'+(PLAYX&&PLAYX.length?'<button class="linkbtn" id="b-pxclear">불러온 문제 지우기</button>':'')+'</div><span id="l-pxmsg" class="pxmsg"></span></div></div></details></section>'+
-   '<section class="panel"><h2 class="disp" style="font-size:1.8rem">게임 설정</h2>'+
+   '<div class="setbox"><b>놀이 문제 파일 (엑셀)</b><span id="l-pxinfo"></span><div class="row"><label class="btn ghost" for="l-pxfile" style="cursor:pointer">놀이 문제 불러오기</label><input type="file" id="l-pxfile" accept=".xlsx,.xls,.csv" hidden>'+(PLAYX&&PLAYX.length?'<button class="linkbtn" id="b-pxclear">불러온 문제 지우기</button>':'')+'</div><span id="l-pxmsg" class="pxmsg"></span></div></div></details></section></div>'+
+   '<section class="panel setp"><h2 class="disp" style="font-size:1.8rem">게임 설정</h2>'+
    '<div class="field"><span>팀 수</span><div class="seg" id="l-tc"></div></div>'+
    '<div class="field"><span>라운드 수 (팀마다 주사위를 던지는 횟수 · 다 돌거나 모두 완주하면 끝)</span><div class="stepper"><button data-rd="-1" aria-label="라운드 줄이기">−</button><b class="num" id="l-rd"></b><button data-rd="1" aria-label="라운드 늘리기">+</button><span id="l-est" style="color:var(--muted);font-weight:600"></span></div></div>'+
    '<div class="field"><span>학습 문제 풀이 시간 (놀이 문제는 모두 주관식 30초, 15초 뒤 힌트)</span><div class="seg" id="l-qt"></div></div>'+
-   '<div class="field"><span>팀 이름 (초록 점 = 팀 기기 연결됨)</span><div class="names" id="l-names"></div></div>'+
+   '<div class="field"><span>팀 이름 (아이패드에서도 바꿀 수 있어요)</span><div class="names" id="l-names"></div></div>'+
    '<details class="more"><summary>문제 비율 · 놀이 문제 종류 <small id="l-moresum"></small></summary><div class="morein">'+
    '<div class="field"><span>함께 푸는 문제 비율 (학습 : 놀이)</span><div class="seg wrapseg" id="l-pp"></div><span id="l-pest" style="color:var(--muted);font-weight:600"></span></div>'+
    '<div class="field"><span>놀이 문제 종류 (눌러서 빼기·넣기)</span><div class="pcats" id="l-pc"></div></div></div></details>'+
-   '<div class="startbar"><button class="btn big" id="b-start">게임 시작</button><button class="btn ghost" id="b-sim" title="아이패드 없이 칠판에서 게임이 저절로 진행돼요">🤖 자동 진행으로 미리 보기</button><button class="linkbtn" id="b-home">처음 화면으로</button></div></section></div></div>';
+   '<div class="startbar"><button class="btn big" id="b-start"><svg width="30" height="30" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" fill="#fff"/><circle cx="8" cy="8" r="1.7" fill="#14212B"/><circle cx="12" cy="12" r="1.7" fill="#14212B"/><circle cx="16" cy="16" r="1.7" fill="#14212B"/></svg>게임 시작</button><button class="btn ghost" id="b-sim" title="아이패드 없이 칠판에서 게임이 저절로 진행돼요">🤖 자동 진행으로 미리 보기</button><button class="linkbtn" id="b-home">처음 화면으로</button></div></section></div></div>';
   updateLobby(true);
 }
 function updateLobby(full){
   if(B.mounted!=='lobby')return;
   $('#bar').innerHTML=barInner();
-  $('#l-code').textContent=S.code;
+  $('#l-code').innerHTML=String(S.code||'').split('').map(function(d){return '<i>'+d+'</i>'}).join('');
+  var jr=$('#l-join');if(jr){var nOn=0;jr.innerHTML=S.names.slice(0,S.teamCount).map(function(n,i){var on=!!B.online[i];if(on)nOn++;return '<span class="jt'+(on?' on':'')+'" style="--tc:'+TC[i]+'"><b>'+esc((n||'').trim()||def(i))+'</b><small>'+(on?'연결됨':'기다리는 중')+'</small></span>'}).join('')+'<span class="jcount">'+nOn+' / '+S.teamCount+'팀 연결</span>'}
   if(B.qrFor!==S.code&&$('#l-qr')){B.qrFor=S.code;$('#l-qr').innerHTML=qrSVG(joinURL(S.code),170)}
   var si=$('#l-setinfo');if(si)si.innerHTML='<b>'+esc(TH.subject||TH.title)+'</b> · 문제 '+BANK.q.length+'개';
   var sf=$('#l-setfile');if(sf&&!sf.onchange)sf.onchange=function(){var f=sf.files&&sf.files[0];if(!f)return;var rd=new FileReader();rd.onload=function(){
@@ -3320,10 +3358,10 @@ function updateLobby(full){
   $('#l-est').textContent='예상 약 '+Math.round(S.teamCount*S.maxRounds*(pc?pc.m:PACE_DEF)+(pc?0:5))+'분'+(pc?' (지난 게임 '+pc.n+'판 기준)':'')+' · 완주까지 '+SHORTEST+'~'+LONGEST+'칸 (주사위 1~'+ROLL_MAX+', 평균 '+((ROLL_MAX+1)/2)+'칸)';
   var box=$('#l-names');
   if(full||box.children.length!==S.teamCount){
-    box.innerHTML=S.names.slice(0,S.teamCount).map(function(n,i){return '<label class="nrow"><span class="tc" style="background:'+TC[i]+'"></span><input id="name-'+i+'" data-name="'+i+'" value="'+esc(n)+'" maxlength="10" aria-label="'+(i+1)+'번 팀 이름"><span class="dot" data-on="'+i+'"></span></label>'}).join('');
+    box.innerHTML=S.names.slice(0,S.teamCount).map(function(n,i){return '<label class="nrow"><span class="tc" style="background:'+TC[i]+'">'+(i+1)+'</span><input id="name-'+i+'" data-name="'+i+'" value="'+esc(n)+'" maxlength="10" aria-label="'+(i+1)+'번 팀 이름"><span class="npill" data-on="'+i+'"></span></label>'}).join('');
     box.querySelectorAll('input').forEach(function(inp){inp.oninput=function(){S.names[+inp.dataset.name]=inp.value;store.set('sg-board',S);clearTimeout(B.nt);B.nt=setTimeout(broadcast,400)}});
   }
-  box.querySelectorAll('[data-on]').forEach(function(d){d.classList.toggle('on',!!B.online[+d.dataset.on])});
+  box.querySelectorAll('[data-on]').forEach(function(d){var on=!!B.online[+d.dataset.on];d.classList.toggle('on',on);if(d.classList.contains('npill'))d.textContent=on?'연결됨':'대기'});
   $('#l-saved').innerHTML=B.saved?'<div class="note" style="display:grid;gap:10px"><b>진행 중이던 게임이 있어요</b><span>코드 '+esc(B.saved.code)+' · '+B.saved.round+'라운드 · '+B.saved.teams.length+'팀</span><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="b-resume">이어서 하기</button><button class="btn ghost" id="b-discard">새로 시작</button></div></div>':'';
   $('#l-conn').innerHTML=B.conn==='on'?'':'<p class="banner">'+(B.conn==='nocfg'?'아직 실시간 연결 설정(Firebase)이 들어가지 않았어요. 칠판에서 캐릭터와 답을 대신 입력하며 진행할 수 있어요.':B.conn==='off'?'실시간 연결 서버에 닿지 않아요. 인터넷 연결을 확인해 주세요. 칠판에서 대신 입력하며 진행할 수도 있어요.':'연결 중…')+'</p>';
 }
